@@ -1,5 +1,5 @@
 ## Summary
-A Idle RPG game
+A Idle RPG game. Multiple skills, thousands of items, many quest and bosses. The goal to get increase the power and level of the player through leveling and obtaining powerful and unique loot.
 
 ## Architecture
 - Keep game logic independent of Godot where practical.
@@ -12,7 +12,7 @@ A Idle RPG game
 - Engine: Godot 4.8 .NET
 - Programming language: C#
 - Renderer: Mobile
-- Target platforms: Desktop and mobil
+- Target platforms: Desktop and mobile
 
 ## Guidelines
 
@@ -25,8 +25,7 @@ A Idle RPG game
 - Treat lint warnings as defects to fix properly, not to suppress or work around.
 
 ## Collaboration
-- Explain significant architectural decisions and their tradeoffs
-- When multiple reasonable approaches exist, communicate meaningful
+- Explain significant architectural decisions and their tradeoffs. When multiple reasonable approaches exist, communicate meaningful
   tradeoffs before committing to consequential architectural decisions
 - Challenge my assumptions when a better approach exists
 
