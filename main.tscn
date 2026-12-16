@@ -1,34 +1,12 @@
 [gd_scene format=3 uid="uid://cf13t61m38efk"]
 
 [ext_resource type="Script" uid="uid://g4folohffalj" path="res://Main.cs" id="1_ig7tw"]
-[ext_resource type="PackedScene" path="res://World/Ground.tscn" id="2_ground"]
-[ext_resource type="PackedScene" uid="uid://cj6xk8acmfvfw" path="res://World/Player.tscn" id="3_player"]
+[ext_resource type="PackedScene" path="res://World/World.tscn" id="2_world"]
+[ext_resource type="PackedScene" path="res://UI/HUD.tscn" id="3_hud"]
+[ext_resource type="Shader" uid="uid://b3th520fa2tt8" path="res://World/WorldAtmosphere.gdshader" id="4_atmosphere"]
 
-[sub_resource type="Gradient" id="Gradient_sky"]
-colors = PackedColorArray(0.29, 0.67, 0.91, 1, 0.83, 0.96, 0.98, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_sky"]
-gradient = SubResource("Gradient_sky")
-width = 1
-height = 288
-fill_to = Vector2(0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 10.0
-content_margin_top = 7.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-bg_color = Color(0.075, 0.13, 0.23, 0.93)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
-bg_color = Color(0.27, 0.36, 0.47, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress"]
-bg_color = Color(0.64, 0.9, 0.35, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_atmosphere"]
+shader = ExtResource("4_atmosphere")
 
 [node name="Main" type="CenterContainer" unique_id=1992333985]
 anchors_preset = 15
@@ -39,82 +17,10 @@ grow_vertical = 2
 script = ExtResource("1_ig7tw")
 
 [node name="WorldDisplay" type="SubViewportContainer" parent="."]
+material = SubResource("ShaderMaterial_atmosphere")
 texture_filter = 1
 layout_mode = 2
 
-[node name="World" type="SubViewport" parent="WorldDisplay"]
-disable_3d = true
-snap_2d_transforms_to_pixel = true
-canvas_item_default_texture_filter = 0
-size = Vector2i(640, 360)
-render_target_update_mode = 4
+[node name="World" parent="WorldDisplay" instance=ExtResource("2_world")]
 
-[node name="Sky" type="TextureRect" parent="WorldDisplay/World"]
-offset_right = 640.0
-offset_bottom = 288.0
-mouse_filter = 2
-texture = SubResource("GradientTexture2D_sky")
-
-[node name="Ground" parent="WorldDisplay/World" instance=ExtResource("2_ground")]
-
-[node name="Player" parent="WorldDisplay/World" instance=ExtResource("3_player")]
-position = Vector2(272, 288)
-
-[node name="HUD" type="CanvasLayer" parent="."]
-
-[node name="Chopping" type="PanelContainer" parent="HUD"]
-offset_left = 12.0
-offset_top = 12.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="Row" type="HBoxContainer" parent="HUD/Chopping"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Tree" type="VBoxContainer" parent="HUD/Chopping/Row" unique_id=1767694152]
-layout_mode = 2
-theme_override_constants/separation = 3
-
-[node name="Label" type="Label" parent="HUD/Chopping/Row/Tree" unique_id=878369301]
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "Woodcutting"
-
-[node name="ExperiencePerChop" type="Label" parent="HUD/Chopping/Row/Tree" unique_id=1450374828]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.87, 0.96, 1)
-theme_override_font_sizes/font_size = 10
-
-[node name="TreeProgress" type="ProgressBar" parent="HUD/Chopping/Row/Tree" unique_id=1336797805]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 4)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_track")
-theme_override_styles/fill = SubResource("StyleBoxFlat_progress")
-step = 0.0
-show_percentage = false
-
-[node name="TreeButton" type="Button" parent="HUD/Chopping/Row" unique_id=1403648318]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 32)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 12
-text = "Start"
-
-[node name="Experience" type="PanelContainer" parent="HUD"]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -12.0
-offset_top = 12.0
-offset_right = -12.0
-grow_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="TotalExperience" type="Label" parent="HUD/Experience" unique_id=909103573]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.53, 1)
-theme_override_font_sizes/font_size = 12
+[node name="HUD" parent="." instance=ExtResource("3_hud")]

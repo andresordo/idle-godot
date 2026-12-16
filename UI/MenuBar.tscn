@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://ktmeuug7ujgi" path="res://UI/MenuBar.cs" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://d2u8ky68pbtnd" path="res://Assets/Sprites/UI/MenuBar.png" id="2_menu_bar"]
+[ext_resource type="Texture2D" uid="uid://du0y365t4muso" path="res://Assets/Sprites/UI/Toolbelt.png" id="3_toolbelt"]
+[ext_resource type="Texture2D" uid="uid://4idhgr4i7ela" path="res://Assets/Sprites/UI/Inventory.png" id="4_inventory"]
+[ext_resource type="Texture2D" uid="uid://dc60171djo6hh" path="res://Assets/Sprites/UI/Map.png" id="5_map"]
+[ext_resource type="Texture2D" uid="uid://bn0652vl7q3b2" path="res://Assets/Sprites/UI/Social.png" id="6_social"]
+[ext_resource type="PackedScene" path="res://UI/MenuBackdrop.tscn" id="7_menu_backdrop"]
+[ext_resource type="Texture2D" uid="uid://5o6srap34c1s" path="res://Assets/Sprites/UI/MenuSelection.png" id="8_menu_selection"]
+[ext_resource type="Texture2D" uid="uid://dr4avo6xqjdux" path="res://Assets/Sprites/UI/Skills.png" id="9_skills"]
+
+[node name="MenuBar" type="TextureRect"]
+texture_filter = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 24.0
+grow_horizontal = 2
+texture = ExtResource("2_menu_bar")
+stretch_mode = 1
+script = ExtResource("1_script")
+
+[node name="Icons" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Skills" type="TextureRect" parent="Icons"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("9_skills")
+
+[node name="Toolbelt" type="TextureButton" parent="Icons"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+texture_pressed = ExtResource("8_menu_selection")
+
+[node name="Icon" type="TextureRect" parent="Icons/Toolbelt"]
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("3_toolbelt")
+
+[node name="Inventory" type="TextureRect" parent="Icons"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_inventory")
+
+[node name="Map" type="TextureRect" parent="Icons"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("5_map")
+
+[node name="Social" type="TextureRect" parent="Icons"]
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("6_social")
+
+[node name="ToolbeltPanel" parent="." instance=ExtResource("7_menu_backdrop")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = 6.0
+offset_bottom = 6.0
+grow_horizontal = 2
+mouse_filter = 0
+SizeInBlocks = Vector2i(5, 1)
