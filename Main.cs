@@ -1,23 +1,17 @@
 using System;
 using Godot;
 using Idle.Simulation;
-using Idle.Simulation.Content;
-using Idle.Simulation.State;
+using Idle.UI;
 using Stopwatch = System.Diagnostics.Stopwatch;
 
-// TODO: Replace the hardcoded tree UI after the initial test of simulation timing. Do not use it as a template for other activities.
 public partial class Main : CenterContainer
 {
 	private readonly GameSimulation _simulation = new();
 	private readonly Stopwatch _clock = new();
-	private Button _treeButton;
-	private ProgressBar _treeProgress;
-	private Label _totalExperience;
+	private World _world;
+	private HUD _hud;
 	private TimeSpan _lastUpdate;
 	private bool _applicationPaused;
-
-	private bool IsChoppingTree => _simulation.Player.Activity is Activity.Skilling skilling
-		&& skilling.ActionId == SkillActions.ChopNormalTree.Id;
 
 	public override void _Ready()
 	{
@@ -27,52 +21,45 @@ public partial class Main : CenterContainer
 			window.MinSize = window.ContentScaleSize;
 		}
 
-		GetNode<Label>("%ExperiencePerChop").Text = $"+{SkillActions.ChopNormalTree.Experience:N0} XP per chop";
-		_totalExperience = GetNode<Label>("%TotalExperience");
-		UpdateTotalExperience();
-		_treeProgress = GetNode<ProgressBar>("%TreeProgress");
-		_treeProgress.MaxValue = SkillActions.ChopNormalTree.Duration.TotalSeconds;
-		_treeButton = GetNode<Button>("%TreeButton");
-		_treeButton.Pressed += ToggleChopping;
+		_world = GetNode<World>("WorldDisplay/World");
+		_hud = GetNode<HUD>("HUD");
+		_world.SkillReached += StartSkilling;
+		_world.MovementStarted += StopActivity;
+		RefreshPresentation();
 		UpdateClock();
 	}
 
 	public override void _Process(double delta)
 	{
 		AdvanceSimulation();
-		UpdateTreeProgress();
+		RefreshPresentation();
 	}
 
-	private void ToggleChopping()
+	private void StartSkilling(SkillActionId actionId)
 	{
 		AdvanceSimulation();
-		if (IsChoppingTree)
-			_simulation.StopActivity();
-		else
-			_simulation.StartSkilling(SkillActions.ChopNormalTree.Id);
-
-		_treeButton.Text = IsChoppingTree ? "Stop" : "Start";
-		UpdateTreeProgress();
+		_simulation.StartSkilling(actionId);
+		RefreshPresentation();
 	}
 
-	private void UpdateTreeProgress()
+	private void StopActivity()
 	{
-		_treeProgress.Value = IsChoppingTree ? _simulation.Player.SkillActionProgress.TotalSeconds : 0;
-	}
-
-	private void UpdateTotalExperience()
-	{
-		_totalExperience.Text = $"Total XP: {_simulation.Player.TotalExperience:N0}";
+		AdvanceSimulation();
+		_simulation.StopActivity();
+		RefreshPresentation();
 	}
 
 	private void AdvanceSimulation()
 	{
 		var now = _clock.Elapsed;
-		var result = _simulation.Advance(now - _lastUpdate);
+		_simulation.Advance(now - _lastUpdate);
 		_lastUpdate = now;
+	}
 
-		if (result.SkillActionsCompleted > 0)
-			UpdateTotalExperience();
+	private void RefreshPresentation()
+	{
+		_world.Refresh(_simulation.Player);
+		_hud.Refresh(_simulation.Player, _world.PreviewActionId);
 	}
 
 	public override void _Notification(int what)

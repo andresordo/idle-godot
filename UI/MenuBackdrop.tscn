@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bnnj75ut74rd" path="res://UI/MenuBackdrop.cs" id="1_backdrop"]
+[ext_resource type="Texture2D" uid="uid://yqa8dlfj6yoy" path="res://Assets/Sprites/UI/MenuBackdrop.png" id="2_frame"]
+
+[node name="MenuBackdrop" type="NinePatchRect"]
+texture_filter = 1
+texture = ExtResource("2_frame")
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 12
+script = ExtResource("1_backdrop")
+SizeInBlocks = Vector2i(3, 3)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brh6o80blwnpd"
-path="res://.godot/imported/Terrain.png-f780c3c3f40ccdcfceaa16d06feb8ce3.ctex"
+uid="uid://j78hmaiea5gd"
+path="res://.godot/imported/Player.png-e0e6eefe82f147399baffe542a035b95.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Sprites/Tiles/Terrain.png"
-dest_files=["res://.godot/imported/Terrain.png-f780c3c3f40ccdcfceaa16d06feb8ce3.ctex"]
+source_file="res://Assets/Sprites/Characters/Player.png"
+dest_files=["res://.godot/imported/Player.png-e0e6eefe82f147399baffe542a035b95.ctex"]
 
 [params]
 

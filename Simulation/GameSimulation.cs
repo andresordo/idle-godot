@@ -11,10 +11,7 @@ public sealed class GameSimulation
     public void StartSkilling(SkillActionId actionId)
     {
         var action = GameContent.GetSkillAction(actionId);
-        if (action.Duration <= TimeSpan.Zero)
-            throw new InvalidOperationException($"Skill action {action.Id} must have a positive duration.");
-
-        ChangeActivity(new Activity.Skilling(actionId));
+        ChangeActivity(new Activity.Skilling(action.Id));
     }
 
     public void StartCombat(CombatActionId actionId)
@@ -47,7 +44,10 @@ public sealed class GameSimulation
         var remaining = elapsed - untilCompletion;
         var (additionalActions, progressTicks) = Math.DivRem(remaining.Ticks, action.Duration.Ticks);
         var skillActionsCompleted = 1 + additionalActions;
-        Player.AddSkillExperience(action.SkillId, checked(skillActionsCompleted * action.Experience));
+        var experience = checked(skillActionsCompleted * action.Experience);
+        var rewardQuantity = checked(skillActionsCompleted * action.RewardQuantity);
+
+        Player.ApplySkillRewards(action.SkillId, experience, action.RewardItemId, rewardQuantity);
         Player.SkillActionProgress = TimeSpan.FromTicks(progressTicks);
 
         return new AdvanceResult(skillActionsCompleted);
