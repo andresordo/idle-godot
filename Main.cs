@@ -1,6 +1,8 @@
 using System;
 using Godot;
 using Idle.Simulation;
+using Idle.Simulation.Content;
+using Idle.Simulation.State;
 using Idle.UI;
 using Stopwatch = System.Diagnostics.Stopwatch;
 
@@ -52,8 +54,12 @@ public partial class Main : CenterContainer
 	private void AdvanceSimulation()
 	{
 		var now = _clock.Elapsed;
-		_simulation.Advance(now - _lastUpdate);
+		var result = _simulation.Advance(now - _lastUpdate);
 		_lastUpdate = now;
+		if (result.SkillActionsCompleted > 0
+			&& _simulation.Player.Activity is Activity.Skilling skilling
+			&& skilling.ActionId == SkillActions.ChopNormalTree.Id)
+			_world.ShowLogReward();
 	}
 
 	private void RefreshPresentation()

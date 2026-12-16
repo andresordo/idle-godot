@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://World/Lumberjack.tscn" id="5_lumberjack"]
 [ext_resource type="Texture2D" uid="uid://c75bd8g4au0f4" path="res://Assets/Sprites/Backgrounds/Forest.png" id="6_forest"]
 [ext_resource type="PackedScene" path="res://World/Tree.tscn" id="7_tree"]
+[ext_resource type="PackedScene" path="res://World/Bee.tscn" id="8_bee"]
+[ext_resource type="Texture2D" uid="uid://vgn4nije2lsy" path="res://Assets/Sprites/Items/LogCube.png" id="9_log"]
 
 [sub_resource type="Gradient" id="Gradient_sky"]
 colors = PackedColorArray(0.29, 0.67, 0.91, 1, 0.83, 0.96, 0.98, 1)
@@ -24,6 +26,7 @@ canvas_item_default_texture_filter = 0
 size = Vector2i(640, 360)
 render_target_update_mode = 4
 script = ExtResource("1_world")
+LogTexture = ExtResource("9_log")
 
 [node name="Sky" type="TextureRect" parent="."]
 offset_right = 640.0
@@ -39,6 +42,9 @@ centered = false
 
 [node name="Tree" parent="." instance=ExtResource("7_tree")]
 position = Vector2(320, 288)
+
+[node name="Bee" parent="." instance=ExtResource("8_bee")]
+position = Vector2(320, 104)
 
 [node name="Lumberjack" parent="." instance=ExtResource("5_lumberjack")]
 position = Vector2(608, 264)

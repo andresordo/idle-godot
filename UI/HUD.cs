@@ -7,6 +7,7 @@ namespace Idle.UI;
 
 public partial class HUD : CanvasLayer
 {
+	private MenuBar _menuBar;
 	private PanelContainer _activityPanel;
 	private Label _skillName;
 	private Label _rewardsPerAction;
@@ -18,6 +19,7 @@ public partial class HUD : CanvasLayer
 
 	public override void _Ready()
 	{
+		_menuBar = GetNode<MenuBar>("MenuBar");
 		_activityPanel = GetNode<PanelContainer>("Activity");
 		_skillName = GetNode<Label>("%SkillName");
 		_rewardsPerAction = GetNode<Label>("%RewardsPerAction");
@@ -27,6 +29,8 @@ public partial class HUD : CanvasLayer
 
 	public void Refresh(PlayerState player, SkillActionId? previewActionId)
 	{
+		_menuBar.Refresh(player);
+
 		var skilling = player.Activity as Activity.Skilling;
 		var actionId = skilling?.ActionId ?? previewActionId;
 		if (_displayedActionId != actionId || _displayedTotals is null)
@@ -38,7 +42,7 @@ public partial class HUD : CanvasLayer
 
 		_actionProgress.Value = skilling is null ? 0 : player.SkillActionProgress.TotalSeconds;
 
-		var quantity = _reward is null ? 0 : player.GetItemQuantity(_reward.Id);
+		var quantity = _reward is null ? 0 : player.Inventory.GetQuantity(_reward.Id);
 		if (_displayedTotals == (player.TotalExperience, quantity))
 			return;
 

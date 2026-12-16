@@ -2,10 +2,10 @@ shader_type canvas_item;
 
 uniform float warmth : hint_range(0.0, 0.5, 0.01) = 0.12;
 uniform float haze : hint_range(0.0, 0.5, 0.01) = 0.08;
-uniform float sunlight_intensity : hint_range(0.0, 0.5, 0.01) = 0.24;
+uniform float sunlight_intensity : hint_range(0.0, 0.5, 0.01) = 0.31;
 uniform float sunlight_angle : hint_range(0.0, 90.0, 1.0) = 45.0;
 uniform float sunlight_speed : hint_range(0.0, 0.2, 0.01) = 0.03;
-uniform float bloom_intensity : hint_range(0.0, 1.0, 0.01) = 0.06;
+uniform float bloom_intensity : hint_range(0.0, 1.0, 0.01) = 0.12;
 uniform float speck_density : hint_range(0.0, 1.0, 0.01) = 0.45;
 uniform float scanline_intensity : hint_range(0.0, 0.25, 0.01) = 0.04;
 uniform float vignette_intensity : hint_range(0.0, 1.0, 0.01) = 0.08;
@@ -19,7 +19,7 @@ vec3 grade(vec3 color, float height) {
 	vec3 tint = mix(vec3(0.06, 0.04, 0.18), vec3(1.6, -0.08, -0.35), light);
 	color += warmth * tint * (1.0 - color.r);
 	float mist = 1.0 - smoothstep(0.45, 0.95, height);
-	return mix(color, vec3(1.0, 0.84, 0.91), haze * mist);
+	return mix(color, vec3(1.0, 0.89, 0.72), haze * mist);
 }
 
 float sun_band(float distance_to_center, float half_width) {
@@ -73,7 +73,7 @@ void fragment() {
 	vec2 position = (uv - 0.5) * TEXTURE_PIXEL_SIZE.x / TEXTURE_PIXEL_SIZE;
 	float rays = sunlight(position) * sunlight_intensity;
 	float light = luminance(color);
-	vec3 sunlight_color = vec3(1.0, 0.68, 0.18);
+	vec3 sunlight_color = vec3(1.0, 0.76, 0.16);
 	color += rays * sunlight_color * (0.3 + 1.6 * light) * (1.0 - color);
 
 	if (bloom_intensity > 0.0) {
@@ -83,7 +83,7 @@ void fragment() {
 		glow += highlights(texture(TEXTURE, uv - horizontal).rgb);
 		glow += highlights(texture(TEXTURE, uv + vertical).rgb);
 		glow += highlights(texture(TEXTURE, uv - vertical).rgb);
-		color += glow * 0.25 * bloom_intensity * (1.0 - color);
+		color += glow * 0.25 * bloom_intensity * sunlight_color * (1.0 - color);
 	}
 	color = mix(color, vec3(1.0, 0.97, 0.74), light_specks(pixel));
 	color *= 1.0 - scanline_intensity * mod(pixel.y, 2.0);

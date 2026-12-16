@@ -7,7 +7,9 @@ using Idle.Simulation.State;
 
 public partial class World : SubViewport
 {
-	private const float TilesPerSecond = 5f;
+	private const float TilesPerSecond = 6.5f;
+
+	[Export] private Texture2D LogTexture { get; set; }
 
 	private readonly Dictionary<int, Vector2> _surfaceByColumn = new();
 	private TileMapLayer _terrain;
@@ -90,6 +92,26 @@ public partial class World : SubViewport
 	{
 		if (_destinationX is null)
 			_player.PlayActivity(player);
+	}
+
+	public void ShowLogReward()
+	{
+		const double flightSeconds = 0.8;
+		const double fadeSeconds = 0.3;
+		var log = new Sprite2D
+		{
+			Texture = LogTexture,
+			Position = _player.ToGlobal(new Vector2(18, -24))
+		};
+		AddChild(log);
+
+		var flight = log.CreateTween();
+		flight.TweenProperty(log, "position:y", log.Position.Y - 48, flightSeconds)
+			.SetTrans(Tween.TransitionType.Quad)
+			.SetEase(Tween.EaseType.Out);
+		flight.Parallel().TweenProperty(log, "position:x", _player.GlobalPosition.X, flightSeconds);
+		flight.Parallel().TweenProperty(log, "modulate:a", 0f, fadeSeconds).SetDelay(flightSeconds - fadeSeconds);
+		flight.TweenCallback(Callable.From(log.QueueFree));
 	}
 
 	private void MoveTo(float x, (SkillActionId ActionId, Node2D Target)? interaction = null)

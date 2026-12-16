@@ -1,30 +1,16 @@
 [gd_scene format=3 uid="uid://cj6xk8acmfvfw"]
 
 [ext_resource type="Script" uid="uid://cev6k4eof33rs" path="res://World/Player.cs" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://j78hmaiea5gd" path="res://Assets/Sprites/Characters/Player.png" id="2_player"]
-[ext_resource type="AnimationLibrary" path="res://Assets/Sprites/Characters/Player.tres" id="3_animations"]
+[ext_resource type="PackedScene" path="res://World/Humanoid.tscn" id="2_humanoid"]
 [ext_resource type="Texture2D" uid="uid://dj031tojhhgek" path="res://Assets/Sprites/Items/BronzeAxe.png" id="4_axe"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_axe"]
+atlas = ExtResource("4_axe")
+region = Rect2(0, 0, 24, 14)
 
 [node name="Player" type="Node2D" unique_id=552350082]
 script = ExtResource("1_script")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1172312563]
-texture_filter = 1
-position = Vector2(-24, -45)
-texture = ExtResource("2_player")
-centered = false
-region_enabled = true
-region_rect = Rect2(0, 0, 48, 48)
-
-[node name="HeldTool" type="Sprite2D" parent="Sprite2D"]
-unique_name_in_owner = true
-visible = false
-texture = ExtResource("4_axe")
-centered = false
-offset = Vector2(-10, -14)
-region_enabled = true
-region_rect = Rect2(0, 0, 24, 14)
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2123375267]
-libraries/ = ExtResource("3_animations")
-autoplay = &"Idle"
+[node name="Humanoid" parent="." instance=ExtResource("2_humanoid")]
+HeldToolTexture = SubResource("AtlasTexture_axe")
+HeldToolOffset = Vector2i(-10, -14)

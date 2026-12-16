@@ -7,13 +7,21 @@ namespace Idle.Simulation.State;
 public sealed class PlayerState
 {
     private readonly Dictionary<SkillId, long> _skillExperience = new();
-    private readonly Dictionary<ItemId, long> _itemQuantities = new();
     private readonly Dictionary<ToolSlot, ItemId> _toolBelt = new()
     {
         [ToolSlot.Axe] = Items.BronzeAxe.Id
     };
 
-    internal PlayerState() { }
+    internal PlayerState()
+    {
+        CurrentHealth = MaxHealth;
+    }
+
+    public int MaxHealth { get; } = 100;
+
+    public int CurrentHealth { get; private set; }
+
+    public InventoryState Inventory { get; } = new();
 
     public Activity Activity { get; internal set; } = Activity.Idle;
 
@@ -23,21 +31,29 @@ public sealed class PlayerState
 
     public long GetSkillExperience(SkillId skillId) => _skillExperience.GetValueOrDefault(skillId);
 
-    public long GetItemQuantity(ItemId itemId) => _itemQuantities.GetValueOrDefault(itemId);
-
     public ItemId GetEquippedTool(ToolSlot slot) => _toolBelt[slot];
+
+    internal void TakeDamage(int amount)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        CurrentHealth -= Math.Min(amount, CurrentHealth);
+    }
+
+    internal void Heal(int amount)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(amount);
+        CurrentHealth += Math.Min(amount, MaxHealth - CurrentHealth);
+    }
 
     internal void ApplySkillRewards(SkillId skillId, long experience, ItemId itemId, long quantity)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(experience);
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
 
         var skillExperience = checked(GetSkillExperience(skillId) + experience);
         var totalExperience = checked(TotalExperience + experience);
-        var itemQuantity = checked(GetItemQuantity(itemId) + quantity);
 
+        Inventory.Add(itemId, quantity);
         _skillExperience[skillId] = skillExperience;
         TotalExperience = totalExperience;
-        _itemQuantities[itemId] = itemQuantity;
     }
 }

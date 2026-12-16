@@ -25,11 +25,7 @@ A Idle RPG game. Multiple skills, thousands of items, many quest and bosses. The
 - Treat lint warnings as defects to fix properly, not to suppress or work around.
 
 ## Animation
-- Author artwork and natural timing in Aseprite using forward loop tags. Target 30 FPS during movement.
-- Keep movement crisp with whole-pixel steps. Never use motion blur, pixel blending, or interpolation between sprite frames.
-- Reuse identical drawings and preserve intentional holds through frame durations. Export only unique images.
-- Regenerate the PNG and `AnimationLibrary` together with `dotnet run --file Tools/ExportSprites.cs -- Assets/Sprites/Characters/Player.aseprite`, substituting the relevant source path. Never hand-edit generated outputs.
-- Use `AnimationPlayer.SpeedScale` for playback speed adjustments. Review playback in Godot.
+Read and follow [ANIMATIONS.md](ANIMATIONS.md) before editing sprites or animations.
 
 ## Collaboration
 - Explain significant architectural decisions and their tradeoffs. When multiple reasonable approaches exist, communicate meaningful

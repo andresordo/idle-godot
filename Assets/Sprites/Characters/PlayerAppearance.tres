@@ -1,0 +1,44 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://World/HumanoidAppearance.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Characters/Player.png" id="2_atlas"]
+
+[resource]
+script = ExtResource("1_script")
+Atlas = ExtResource("2_atlas")
+Regions = Dictionary[String, Rect2]({
+"LeftHand.Rest": Rect2(22, 62, 9, 9),
+"LeftHand.Walk": Rect2(97, 65, 9, 9),
+"LeftHand.Run": Rect2(13, 52, 11, 10),
+"LeftLeg.Rest": Rect2(24, 52, 11, 10),
+"LeftLeg.Walk": Rect2(0, 61, 11, 8),
+"LeftLeg.Tuck": Rect2(53, 67, 11, 5),
+"LeftLeg.Reach": Rect2(73, 66, 11, 7),
+"LeftLeg.Land": Rect2(36, 49, 13, 10),
+"LeftLeg.Plant": Rect2(97, 56, 11, 9),
+"LeftLeg.Push": Rect2(62, 49, 13, 9),
+"LeftLeg.Lift": Rect2(35, 59, 12, 8),
+"LeftLeg.Bend": Rect2(31, 67, 11, 6),
+"RightLeg.Rest": Rect2(75, 56, 11, 10),
+"RightLeg.Walk": Rect2(11, 62, 11, 8),
+"RightLeg.Plant": Rect2(62, 58, 11, 9),
+"RightLeg.Push": Rect2(0, 52, 13, 9),
+"RightLeg.Lift": Rect2(47, 59, 12, 8),
+"RightLeg.Bend": Rect2(42, 67, 11, 6),
+"RightLeg.Tuck": Rect2(0, 69, 11, 5),
+"RightLeg.Reach": Rect2(84, 66, 11, 7),
+"RightLeg.Land": Rect2(49, 49, 13, 10),
+"Body.Rest": Rect2(80, 26, 22, 11),
+"Body.Inhale": Rect2(58, 26, 22, 12),
+"Body.Raised": Rect2(36, 26, 22, 13),
+"Body.Walk": Rect2(36, 39, 22, 10),
+"Body.Run": Rect2(80, 48, 22, 8),
+"Body.LeanBack": Rect2(80, 37, 22, 11),
+"Body.LeanForward": Rect2(58, 38, 22, 11),
+"RightHand.Rest": Rect2(22, 62, 9, 9),
+"RightHand.Run": Rect2(86, 56, 11, 10),
+"Head.Rest": Rect2(0, 0, 36, 26),
+"Head.Blink": Rect2(36, 0, 36, 26),
+"Head.Closed": Rect2(72, 0, 36, 26),
+"Head.Profile": Rect2(0, 26, 36, 26)
+})

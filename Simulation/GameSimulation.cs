@@ -8,6 +8,10 @@ public sealed class GameSimulation
 {
     public PlayerState Player { get; } = new();
 
+    public void DamagePlayer(int amount) => Player.TakeDamage(amount);
+
+    public void HealPlayer(int amount) => Player.Heal(amount);
+
     public void StartSkilling(SkillActionId actionId)
     {
         var action = GameContent.GetSkillAction(actionId);
