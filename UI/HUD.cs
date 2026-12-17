@@ -1,65 +1,42 @@
+using System;
 using Godot;
 using Idle.Simulation;
-using Idle.Simulation.Content;
 using Idle.Simulation.State;
 
 namespace Idle.UI;
 
 public partial class HUD : CanvasLayer
 {
-	private PanelContainer _activityPanel;
-	private Label _skillName;
-	private Label _rewardsPerAction;
-	private ProgressBar _actionProgress;
-	private Label _totals;
-	private SkillActionId? _displayedActionId;
-	private ItemDefinition _reward;
-	private (long Experience, long Quantity)? _displayedTotals;
+	private SpeechBubble _speechBubble;
+	private MenuBar _menuBar;
+
+	public event Action<ItemId, int, int> InventoryMoveRequested;
+	public event Action<ItemId, EquipmentSlot> EquipRequested;
+	public event Action<EquipmentSlot, int, int> UnequipRequested;
+	public event Action<ItemId> PurchaseRequested;
+	public event Action NpcMenuDismissed;
 
 	public override void _Ready()
 	{
-		_activityPanel = GetNode<PanelContainer>("Activity");
-		_skillName = GetNode<Label>("%SkillName");
-		_rewardsPerAction = GetNode<Label>("%RewardsPerAction");
-		_actionProgress = GetNode<ProgressBar>("%ActionProgress");
-		_totals = GetNode<Label>("%Totals");
+		_speechBubble = GetNode<SpeechBubble>("SpeechBubble");
+		_speechBubble.MenuDismissed += () => NpcMenuDismissed?.Invoke();
+		_speechBubble.PurchaseRequested += itemId => PurchaseRequested?.Invoke(itemId);
+		_menuBar = GetNode<MenuBar>("MenuBar");
+		_menuBar.InventoryMoveRequested += (itemId, index, count) => InventoryMoveRequested?.Invoke(itemId, index, count);
+		_menuBar.EquipRequested += (itemId, slot) => EquipRequested?.Invoke(itemId, slot);
+		_menuBar.UnequipRequested += (slot, index, count) => UnequipRequested?.Invoke(slot, index, count);
 	}
 
-	public void Refresh(PlayerState player, SkillActionId? previewActionId)
+	public void ShowInteraction(Vector2 viewportPosition, string text, MerchantId merchant, PlayerState player)
 	{
-		var skilling = player.Activity as Activity.Skilling;
-		var actionId = skilling?.ActionId ?? previewActionId;
-		if (_displayedActionId != actionId || _displayedTotals is null)
-		{
-			ShowAction(actionId);
-			_displayedActionId = actionId;
-			_displayedTotals = null;
-		}
-
-		_actionProgress.Value = skilling is null ? 0 : player.SkillActionProgress.TotalSeconds;
-
-		var quantity = _reward is null ? 0 : player.GetItemQuantity(_reward.Id);
-		if (_displayedTotals == (player.TotalExperience, quantity))
-			return;
-
-		_displayedTotals = (player.TotalExperience, quantity);
-		var experience = $"Total XP: {player.TotalExperience:N0}";
-		_totals.Text = _reward is null ? experience : $"{experience}\n{_reward.Name}: {quantity:N0}";
+		_speechBubble.Position = (GetFinalTransform().AffineInverse() * viewportPosition).Round();
+		if (text == null)
+			_speechBubble.ShowMenu(merchant, player);
+		else
+			_speechBubble.ShowText(text);
 	}
 
-	private void ShowAction(SkillActionId? actionId)
-	{
-		_activityPanel.Visible = actionId.HasValue;
-		if (actionId is not SkillActionId id)
-		{
-			_reward = null;
-			return;
-		}
+	public void HideInteraction() => _speechBubble.ShowText(string.Empty);
 
-		var action = GameContent.GetSkillAction(id);
-		_reward = GameContent.GetItem(action.RewardItemId);
-		_skillName.Text = GameContent.GetSkill(action.SkillId).Name;
-		_rewardsPerAction.Text = $"+{action.Experience:N0} XP · +{action.RewardQuantity:N0} {_reward.Name} per {action.UnitName}";
-		_actionProgress.MaxValue = action.Duration.TotalSeconds;
-	}
+	public void Refresh(PlayerState player) => _menuBar.Refresh(player);
 }

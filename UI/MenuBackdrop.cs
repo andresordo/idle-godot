@@ -3,7 +3,7 @@ using Godot;
 [Tool]
 public partial class MenuBackdrop : NinePatchRect
 {
-	private const int PixelsPerBlock = 24;
+	public const int PixelsPerBlock = 24;
 
 	[Export]
 	public Vector2I SizeInBlocks

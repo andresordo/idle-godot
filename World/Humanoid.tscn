@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://World/Humanoid.cs" id="1_humanoid"]
+[ext_resource type="Script" path="res://World/HumanoidPart.cs" id="2_part"]
+[ext_resource type="AnimationLibrary" path="res://Assets/Sprites/Characters/Player.tres" id="3_animations"]
+[ext_resource type="Resource" path="res://Assets/Sprites/Characters/PlayerAppearance.tres" id="4_appearance"]
+
+[node name="Humanoid" type="Node2D"]
+position = Vector2(-24, -45)
+texture_filter = 1
+script = ExtResource("1_humanoid")
+Appearance = ExtResource("4_appearance")
+
+[node name="LeftHand" type="Sprite2D" parent="."]
+centered = false
+region_enabled = true
+script = ExtResource("2_part")
+
+[node name="LeftLeg" type="Sprite2D" parent="."]
+centered = false
+region_enabled = true
+script = ExtResource("2_part")
+
+[node name="RightLeg" type="Sprite2D" parent="."]
+centered = false
+region_enabled = true
+script = ExtResource("2_part")
+
+[node name="Body" type="Sprite2D" parent="."]
+centered = false
+region_enabled = true
+script = ExtResource("2_part")
+
+[node name="RightHand" type="Sprite2D" parent="."]
+centered = false
+region_enabled = true
+script = ExtResource("2_part")
+
+[node name="HeldTool" type="Sprite2D" parent="RightHand"]
+visible = false
+centered = false
+
+[node name="Head" type="Sprite2D" parent="."]
+centered = false
+region_enabled = true
+script = ExtResource("2_part")
+
+[node name="Beard" type="Sprite2D" parent="Head"]
+centered = false
+
+[node name="Helmet" type="Sprite2D" parent="Head"]
+centered = false
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = ExtResource("3_animations")

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Immutable;
 
 namespace Idle.Simulation.Content;
 
@@ -9,6 +10,5 @@ public sealed record SkillActionDefinition(
     SkillId SkillId,
     uint RequiredLevel,
     TimeSpan Duration,
-    ItemId RewardItemId,
-    uint RewardQuantity,
+    ImmutableArray<SkillActionReward> Rewards,
     uint Experience);
