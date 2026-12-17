@@ -91,7 +91,7 @@ Dictionary<string, FrameData[]> ReadParts(Sheet atlas, int frameCount)
 		{
 			if (!cels.TryGetValue(i, out var cel) || string.IsNullOrEmpty(cel.Data) || cel.Data.Any(c => !char.IsAsciiLetterOrDigit(c) && c != '_'))
 				throw new InvalidDataException($"Set a pose name in cel user data on '{layer.Name}', frame {i + 1}. Use letters, numbers and underscores.");
-			if (cel.ZIndex < 0 || (cel.ZIndex > 0 && part != "RightHand"))
+			if (cel.ZIndex < 0 || (cel.ZIndex > 0 && part is not ("LeftHand" or "RightHand")))
 				throw new InvalidDataException($"Unsupported z-index on '{layer.Name}', frame {i + 1}.");
 			frames[i] = frames[i] with { Pose = $"{part}.{cel.Data}", ZIndex = cel.ZIndex };
 		}
@@ -173,6 +173,8 @@ static string BuildLibrary(Sheet sheet, Dictionary<string, FrameData[]>? parts)
 			throw new InvalidDataException($"Invalid or duplicate Godot animation name '{tag.Name}'.");
 		if (tag.Direction != "forward")
 			throw new InvalidDataException($"Set the Aseprite tag '{tag.Name}' to forward playback.");
+		if (tag.Repeat is not (null or "1"))
+			throw new InvalidDataException($"Set the Aseprite tag '{tag.Name}' to play once or loop indefinitely.");
 
 		var frames = sheet.Frames[tag.From..(tag.To + 1)];
 		var id = $"Animation_{entries.Count}";
@@ -182,7 +184,7 @@ static string BuildLibrary(Sheet sheet, Dictionary<string, FrameData[]>? parts)
 			[sub_resource type="Animation" id="{{id}}"]
 			resource_name = "{{tag.Name}}"
 			length = {{Seconds(frames.Sum(frame => (long)frame.Duration))}}
-			loop_mode = 1
+			loop_mode = {{(tag.Repeat == "1" ? 0 : 1)}}
 			""");
 		if (parts == null)
 		{
@@ -201,10 +203,10 @@ static string BuildLibrary(Sheet sheet, Dictionary<string, FrameData[]>? parts)
 				requiredPoses.Add(pose.Pose);
 			AppendTrack(library, track++, $"{part}:position", poses, f => $"Vector2({f.SpriteSourceSize.X}, {f.SpriteSourceSize.Y})");
 			AppendTrack(library, track++, $"{part}:Pose", poses, f => $"\"{f.Pose}\"");
-			if (part != "RightHand")
-				continue;
-			AppendTrack(library, track++, "RightHand:z_index", poses, f => f.ZIndex > 0 ? "1" : "0");
-			AppendTrack(library, track++, "RightHand/HeldTool:position", poses, f => $"Vector2({f.SpriteSourceSize.W / 2}, 0)");
+			if (part is "LeftHand" or "RightHand")
+				AppendTrack(library, track++, $"{part}:z_index", poses, f => f.ZIndex > 0 ? "1" : "0");
+			if (part == "RightHand")
+				AppendTrack(library, track++, "RightHand/HeldTool:position", poses, f => $"Vector2({f.SpriteSourceSize.W / 2}, 0)");
 		}
 		library.AppendLine($"metadata/poses = PackedStringArray(\"{string.Join("\", \"", requiredPoses)}\")");
 	}
@@ -250,7 +252,7 @@ record Sheet(FrameData[] Frames, Metadata Meta);
 record Metadata(Tag[] FrameTags, Layer[] Layers);
 record Layer(string Name, string? Data, Cel[]? Cels);
 record Cel(int Frame, string? Data, int ZIndex);
-record Tag(string Name, int From, int To, string Direction);
+record Tag(string Name, int From, int To, string Direction, string? Repeat);
 record FrameData(string Filename, Region Frame, Region SpriteSourceSize, int Duration)
 {
 	public string Pose { get; init; } = "";

@@ -7,6 +7,7 @@ namespace Idle.Simulation.State;
 public sealed class PlayerState
 {
     private readonly Dictionary<SkillId, long> _skillExperience = new();
+    private readonly Dictionary<EquipmentSlot, ItemId> _equipment = new();
     private readonly Dictionary<ToolSlot, ItemId> _toolBelt = new()
     {
         [ToolSlot.Axe] = Items.BronzeAxe.Id
@@ -31,7 +32,46 @@ public sealed class PlayerState
 
     public long GetSkillExperience(SkillId skillId) => _skillExperience.GetValueOrDefault(skillId);
 
+    public uint GetSkillLevel(SkillId skillId) => SkillProgression.GetLevelForExperience(GetSkillExperience(skillId));
+
     public ItemId GetEquippedTool(ToolSlot slot) => _toolBelt[slot];
+
+    public ItemId? GetEquippedItem(EquipmentSlot slot) =>
+        _equipment.TryGetValue(slot, out var itemId) ? itemId : null;
+
+    public bool OwnsItem(ItemId itemId) =>
+        Inventory.Contains(itemId, 1) || _equipment.ContainsValue(itemId) || _toolBelt.ContainsValue(itemId);
+
+    internal bool TryEquip(ItemId itemId, EquipmentSlot slot)
+    {
+        if (!Items.ById.TryGetValue(itemId, out var item) || item.EquipmentSlot != slot)
+            return false;
+
+        var transferred = _equipment.TryGetValue(slot, out var previous)
+            ? Inventory.TryReplaceEquipment(itemId, previous)
+            : Inventory.TryRemove(itemId, 1);
+        if (!transferred)
+            return false;
+
+        _equipment[slot] = itemId;
+        return true;
+    }
+
+    internal bool TryUnequip(EquipmentSlot slot, int destinationIndex, int availableSlotCount)
+    {
+        if (destinationIndex < 0 || destinationIndex >= availableSlotCount
+            || !_equipment.TryGetValue(slot, out var itemId))
+            return false;
+
+        if (destinationIndex < Inventory.Slots.Count && Inventory.Slots[destinationIndex] is ItemStack stack)
+            return TryEquip(stack.ItemId, slot);
+
+        if (!Inventory.TryInsertEquipment(destinationIndex, itemId))
+            return false;
+
+        _equipment.Remove(slot);
+        return true;
+    }
 
     internal void TakeDamage(int amount)
     {

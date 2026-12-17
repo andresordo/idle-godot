@@ -1,23 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://x3fcmlop0dfq" path="res://World/World.cs" id="1_world"]
-[ext_resource type="PackedScene" path="res://World/Ground.tscn" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://cj6xk8acmfvfw" path="res://World/Player.tscn" id="3_player"]
 [ext_resource type="Texture2D" uid="uid://cfpd0g10fyyo1" path="res://Assets/Sprites/UI/DestinationArrow.png" id="4_destination"]
-[ext_resource type="PackedScene" path="res://World/Lumberjack.tscn" id="5_lumberjack"]
-[ext_resource type="Texture2D" uid="uid://c75bd8g4au0f4" path="res://Assets/Sprites/Backgrounds/Forest.png" id="6_forest"]
-[ext_resource type="PackedScene" path="res://World/Tree.tscn" id="7_tree"]
-[ext_resource type="PackedScene" path="res://World/Bee.tscn" id="8_bee"]
-[ext_resource type="Texture2D" uid="uid://vgn4nije2lsy" path="res://Assets/Sprites/Items/LogCube.png" id="9_log"]
-
-[sub_resource type="Gradient" id="Gradient_sky"]
-colors = PackedColorArray(0.29, 0.67, 0.91, 1, 0.83, 0.96, 0.98, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_sky"]
-gradient = SubResource("Gradient_sky")
-width = 1
-height = 312
-fill_to = Vector2(0, 1)
 
 [node name="World" type="SubViewport"]
 disable_3d = true
@@ -26,29 +11,8 @@ canvas_item_default_texture_filter = 0
 size = Vector2i(640, 360)
 render_target_update_mode = 4
 script = ExtResource("1_world")
-LogTexture = ExtResource("9_log")
 
-[node name="Sky" type="TextureRect" parent="."]
-offset_right = 640.0
-offset_bottom = 312.0
-mouse_filter = 2
-texture = SubResource("GradientTexture2D_sky")
-
-[node name="Forest" type="Sprite2D" parent="."]
-texture = ExtResource("6_forest")
-centered = false
-
-[node name="Ground" parent="." instance=ExtResource("2_ground")]
-
-[node name="Tree" parent="." instance=ExtResource("7_tree")]
-position = Vector2(320, 288)
-
-[node name="Bee" parent="." instance=ExtResource("8_bee")]
-position = Vector2(320, 104)
-
-[node name="Lumberjack" parent="." instance=ExtResource("5_lumberjack")]
-position = Vector2(608, 264)
-scale = Vector2(-1, 1)
+[node name="ActiveArea" type="Node2D" parent="."]
 
 [node name="DestinationArrow" type="Sprite2D" parent="."]
 visible = false
@@ -56,4 +20,3 @@ texture_filter = 1
 texture = ExtResource("4_destination")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
-position = Vector2(248, 288)

@@ -6,19 +6,15 @@ public partial class Humanoid : Node2D
 	[Export] public HumanoidAppearance Appearance { get; private set; }
 	[Export] private float PlaybackSpeed { get; set; } = 1f;
 	[Export] private double IdleOffsetSeconds { get; set; }
-	[Export] private Texture2D HeldToolTexture { get; set; }
-	[Export] private Vector2I HeldToolOffset { get; set; }
 
 	private AnimationPlayer _animation;
 	private Sprite2D _heldTool;
 	private Sprite2D _helmet;
-	private string _currentAnimation;
+	private string _targetAnimation;
 
 	public override void _Ready()
 	{
 		_heldTool = GetNode<Sprite2D>("RightHand/HeldTool");
-		_heldTool.Texture = HeldToolTexture;
-		_heldTool.Offset = HeldToolOffset;
 
 		var beard = GetNode<Sprite2D>("Head/Beard");
 		beard.Texture = Appearance.Beard;
@@ -28,31 +24,48 @@ public partial class Humanoid : Node2D
 
 		_animation = GetNode<AnimationPlayer>("AnimationPlayer");
 		_animation.SpeedScale = PlaybackSpeed;
+		_animation.AnimationChanged += (_, _) => _heldTool.Visible = _heldTool.Texture != null;
 		Play("Idle");
 		if (IdleOffsetSeconds != 0)
 			_animation.Seek(Mathf.PosMod(IdleOffsetSeconds, _animation.CurrentAnimationLength), true);
 	}
 
-	public void Play(string animation, bool showTool = false)
+	public void Play(string animation, Texture2D tool = null, Vector2I toolOffset = default,
+		bool behindHand = false, string intro = null)
 	{
-		if (_currentAnimation != animation)
+		if (_targetAnimation != animation)
 		{
-			if (!_animation.HasAnimation(animation))
-				throw new ArgumentException($"Unknown humanoid animation '{animation}'.", nameof(animation));
-			var clip = _animation.GetAnimation(animation);
-			foreach (var pose in clip.GetMeta("poses").AsStringArray())
-			{
-				if (!Appearance.Regions.ContainsKey(pose))
-					throw new InvalidOperationException($"{Appearance.ResourcePath} needs pose '{pose}' to play '{animation}'.");
-			}
+			ValidateAnimation(animation);
+			if (intro != null)
+				ValidateAnimation(intro);
 
-			_animation.Play(animation);
+			_animation.Play(intro ?? animation);
+			if (intro != null)
+				_animation.Queue(animation);
 			_animation.Advance(0);
-			_currentAnimation = animation;
+			_targetAnimation = animation;
+		}
+		else if (_heldTool.Texture == tool && _heldTool.Offset == toolOffset && _heldTool.ShowBehindParent == behindHand)
+		{
+			return;
 		}
 
-		if (_heldTool.Visible != showTool)
-			_heldTool.Visible = showTool;
+		_heldTool.Texture = tool;
+		_heldTool.Offset = toolOffset;
+		_heldTool.ShowBehindParent = behindHand;
+		_heldTool.Visible = tool != null && _animation.CurrentAnimation == animation;
+	}
+
+	private void ValidateAnimation(string animation)
+	{
+		if (!_animation.HasAnimation(animation))
+			throw new ArgumentException($"Unknown humanoid animation '{animation}'.", nameof(animation));
+		var clip = _animation.GetAnimation(animation);
+		foreach (var pose in clip.GetMeta("poses").AsStringArray())
+		{
+			if (!Appearance.Regions.ContainsKey(pose))
+				throw new InvalidOperationException($"{Appearance.ResourcePath} needs pose '{pose}' to play '{animation}'.");
+		}
 	}
 
 	public void EquipHelmet(Texture2D texture, Vector2I offset = default)
@@ -62,4 +75,13 @@ public partial class Humanoid : Node2D
 	}
 
 	public void UnequipHelmet() => EquipHelmet(null);
+
+	public void EquipChest(HumanoidAppearance appearance) =>
+		GetNode<HumanoidPart>("Body").SetAppearance(appearance);
+
+	public void EquipLegs(HumanoidAppearance appearance)
+	{
+		GetNode<HumanoidPart>("LeftLeg").SetAppearance(appearance);
+		GetNode<HumanoidPart>("RightLeg").SetAppearance(appearance);
+	}
 }

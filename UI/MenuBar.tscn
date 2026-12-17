@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://5o6srap34c1s" path="res://Assets/Sprites/UI/MenuSelection.png" id="8_menu_selection"]
 [ext_resource type="Texture2D" uid="uid://dr4avo6xqjdux" path="res://Assets/Sprites/UI/Skills.png" id="9_skills"]
 [ext_resource type="Texture2D" uid="uid://yqa8dlfj6yoy" path="res://Assets/Sprites/UI/MenuBackdrop.png" id="10_frame"]
+[ext_resource type="Theme" path="res://UI/Typography.tres" id="11_typography"]
+[ext_resource type="Texture2D" uid="uid://cwpsry0ekme0l" path="res://Assets/Sprites/UI/Settings.png" id="12_settings"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_menus"]
 resource_local_to_scene = true
@@ -32,6 +34,12 @@ bg_color = Color(0.9372549, 0.25882353, 0.34509804, 1)
 border_width_bottom = 1
 border_color = Color(0.63137255, 0.1254902, 0.27843137, 1)
 
+[sub_resource type="Theme" id="Theme_status"]
+Label/colors/font_color = Color(0.65, 0.73, 0.84, 1)
+Label/colors/font_shadow_color = Color(0.06, 0.055, 0.11, 1)
+Label/constants/shadow_offset_x = 0
+Label/constants/shadow_offset_y = 1
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_inventory"]
 texture = ExtResource("10_frame")
 texture_margin_left = 3.0
@@ -40,12 +48,45 @@ texture_margin_right = 3.0
 texture_margin_bottom = 3.0
 draw_center = false
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_section_title"]
+content_margin_bottom = 2.0
+bg_color = Color(0.09, 0.11, 0.16, 1)
+border_width_bottom = 1
+border_color = Color(0.275, 0.329, 0.427, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_equipment"]
+bg_color = Color(0.106, 0.122, 0.161, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
+bg_color = Color(0.43, 0.49, 0.59, 1)
+border_width_left = 1
+border_width_right = 1
+border_color = Color(0.06, 0.055, 0.11, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_item_name"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 2.0
+bg_color = Color(0.16, 0.145, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.57, 0.52, 0.48, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+anti_aliasing = false
+
 [node name="MenuBar" type="TextureRect"]
 texture_filter = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 24.0
 grow_horizontal = 2
+theme = ExtResource("11_typography")
 texture = ExtResource("2_menu_bar")
 stretch_mode = 1
 script = ExtResource("1_script")
@@ -61,26 +102,44 @@ mouse_filter = 2
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="Health" type="Control" parent="Icons"]
+[node name="Left" type="HBoxContainer" parent="Icons"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Settings" type="TextureButton" parent="Icons/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_group = SubResource("ButtonGroup_menus")
+texture_pressed = ExtResource("8_menu_selection")
+
+[node name="Icon" type="TextureRect" parent="Icons/Left/Settings"]
+layout_mode = 0
+mouse_filter = 2
+texture = ExtResource("12_settings")
+
+[node name="Health" type="Control" parent="Icons/Left"]
 custom_minimum_size = Vector2(120, 24)
 layout_mode = 2
 size_flags_horizontal = 10
 mouse_filter = 2
 
-[node name="Heart" type="Polygon2D" parent="Icons/Health"]
+[node name="Heart" type="Polygon2D" parent="Icons/Left/Health"]
 position = Vector2(8, 8)
 color = Color(0.63137255, 0.1254902, 0.27843137, 1)
 polygon = PackedVector2Array(1, 0, 4, 0, 4, 1, 5, 1, 5, 0, 8, 0, 8, 1, 9, 1, 9, 4, 8, 4, 8, 5, 7, 5, 7, 6, 6, 6, 6, 7, 5, 7, 5, 8, 4, 8, 4, 7, 3, 7, 3, 6, 2, 6, 2, 5, 1, 5, 1, 4, 0, 4, 0, 1, 1, 1)
 
-[node name="Face" type="Polygon2D" parent="Icons/Health/Heart"]
+[node name="Face" type="Polygon2D" parent="Icons/Left/Health/Heart"]
 color = Color(0.9372549, 0.25882353, 0.34509804, 1)
 polygon = PackedVector2Array(1, 0, 4, 0, 4, 1, 5, 1, 5, 0, 8, 0, 8, 1, 9, 1, 9, 3, 8, 3, 8, 4, 7, 4, 7, 5, 6, 5, 6, 6, 5, 6, 5, 7, 4, 7, 4, 6, 3, 6, 3, 5, 2, 5, 2, 4, 1, 4, 1, 3, 0, 3, 0, 1, 1, 1)
 
-[node name="Highlight" type="Polygon2D" parent="Icons/Health/Heart"]
+[node name="Highlight" type="Polygon2D" parent="Icons/Left/Health/Heart"]
 color = Color(1, 0.81176471, 0.72156863, 1)
 polygon = PackedVector2Array(1, 1, 3, 1, 3, 2, 2, 2, 2, 3, 1, 3)
 
-[node name="HealthBar" type="ProgressBar" parent="Icons/Health"]
+[node name="HealthBar" type="ProgressBar" parent="Icons/Left/Health"]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 24.0
@@ -93,8 +152,15 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
 step = 0.0
 show_percentage = false
 
-[node name="Skills" type="TextureRect" parent="Icons"]
+[node name="Skills" type="TextureButton" parent="Icons"]
+unique_name_in_owner = true
 layout_mode = 2
+toggle_mode = true
+button_group = SubResource("ButtonGroup_menus")
+texture_pressed = ExtResource("8_menu_selection")
+
+[node name="Icon" type="TextureRect" parent="Icons/Skills"]
+layout_mode = 0
 mouse_filter = 2
 texture = ExtResource("9_skills")
 
@@ -132,10 +198,92 @@ layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("6_social")
 
-[node name="Spacer" type="Control" parent="Icons"]
+[node name="Status" type="MarginContainer" parent="Icons"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
+theme = SubResource("Theme_status")
+theme_override_constants/margin_right = 8
+
+[node name="Values" type="HBoxContainer" parent="Icons/Status"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="Activity" type="HBoxContainer" parent="Icons/Status/Values"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Caption" type="Label" parent="Icons/Status/Values/Activity"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Activity"
+
+[node name="ActivityName" type="Label" parent="Icons/Status/Values/Activity"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+
+[node name="Divider" type="ColorRect" parent="Icons/Status/Values/Activity"]
+custom_minimum_size = Vector2(1, 10)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.31, 0.37, 0.47, 1)
+
+[node name="ExperienceCaption" type="Label" parent="Icons/Status/Values"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Total XP"
+
+[node name="TotalExperience" type="Label" parent="Icons/Status/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_colors/font_color = Color(1, 0.88, 0.53, 1)
+text = "0"
+
+[node name="SettingsPanel" parent="." instance=ExtResource("7_menu_backdrop")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 6.0
+offset_bottom = 6.0
+mouse_filter = 0
+SizeInBlocks = Vector2i(3, 3)
+
+[node name="SkillsPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = 3.0
+offset_bottom = 3.0
+grow_horizontal = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxTexture_inventory")
+
+[node name="SkillSlots" type="GridContainer" parent="SkillsPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+columns = 3
 
 [node name="ToolbeltPanel" parent="." instance=ExtResource("7_menu_backdrop")]
 unique_name_in_owner = true
@@ -167,16 +315,72 @@ grow_horizontal = 2
 mouse_filter = 0
 theme_override_styles/panel = SubResource("StyleBoxTexture_inventory")
 
-[node name="InventoryScroll" type="ScrollContainer" parent="InventoryPanel"]
-custom_maximum_size = Vector2(-1, 312)
+[node name="Sections" type="HBoxContainer" parent="InventoryPanel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Equipment" type="VBoxContainer" parent="InventoryPanel/Sections"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="InventoryPanel/Sections/Equipment"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_colors/font_color = Color(0.78, 0.84, 0.94, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_section_title")
+text = "Equipment"
+horizontal_alignment = 1
+
+[node name="Backdrop" type="PanelContainer" parent="InventoryPanel/Sections/Equipment"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_equipment")
+
+[node name="EquipmentSlots" type="VBoxContainer" parent="InventoryPanel/Sections/Equipment/Backdrop"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 0
+
+[node name="Divider" type="Panel" parent="InventoryPanel/Sections"]
+custom_minimum_size = Vector2(4, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_divider")
+
+[node name="Inventory" type="VBoxContainer" parent="InventoryPanel/Sections"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="InventoryPanel/Sections/Inventory"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_colors/font_color = Color(0.78, 0.84, 0.94, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_section_title")
+text = "Inventory"
+horizontal_alignment = 1
+
+[node name="InventoryScroll" type="ScrollContainer" parent="InventoryPanel/Sections/Inventory"]
+custom_maximum_size = Vector2(-1, 288)
 layout_mode = 2
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 5
 
-[node name="InventorySlots" type="GridContainer" parent="InventoryPanel/InventoryScroll"]
+[node name="InventorySlots" type="GridContainer" parent="InventoryPanel/Sections/Inventory/InventoryScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 0
 theme_override_constants/v_separation = 0
 columns = 8
+
+[node name="ItemName" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.975, 0.94, 1)
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("StyleBoxFlat_item_name")
+horizontal_alignment = 1

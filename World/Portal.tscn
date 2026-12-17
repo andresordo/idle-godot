@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://m2rrpirbllgb" path="res://World/Portal.cs" id="1_portal"]
+
+[node name="Portal" type="Node2D"]
+script = ExtResource("1_portal")
+InteractionArea = Rect2(-20, -52, 40, 52)
+
+[node name="Outline" type="Polygon2D" parent="."]
+color = Color(0.11, 0.09, 0.24, 1)
+polygon = PackedVector2Array(-16, 0, -16, -38, -6, -48, 6, -48, 16, -38, 16, 0)
+
+[node name="Rim" type="Polygon2D" parent="."]
+color = Color(0.53, 1, 0.97, 1)
+polygon = PackedVector2Array(-14, 0, -14, -37, -5, -46, 5, -46, 14, -37, 14, 0)
+
+[node name="Opening" type="Polygon2D" parent="."]
+color = Color(0.27, 0.18, 0.58, 1)
+polygon = PackedVector2Array(-11, 0, -11, -36, -4, -43, 4, -43, 11, -36, 11, 0)

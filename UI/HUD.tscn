@@ -2,70 +2,11 @@
 
 [ext_resource type="Script" uid="uid://dwso13mq1rign" path="res://UI/HUD.cs" id="1_hud"]
 [ext_resource type="PackedScene" path="res://UI/MenuBar.tscn" id="2_menu_bar"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 10.0
-content_margin_top = 7.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-bg_color = Color(0.075, 0.13, 0.23, 0.93)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
-bg_color = Color(0.27, 0.36, 0.47, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress"]
-bg_color = Color(0.64, 0.9, 0.35, 1)
+[ext_resource type="PackedScene" path="res://UI/SpeechBubble.tscn" id="3_speech"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
 
+[node name="SpeechBubble" parent="." instance=ExtResource("3_speech")]
+
 [node name="MenuBar" parent="." instance=ExtResource("2_menu_bar")]
-
-[node name="Activity" type="PanelContainer" parent="."]
-offset_left = 12.0
-offset_top = 36.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="Details" type="VBoxContainer" parent="Activity" unique_id=1767694152]
-layout_mode = 2
-theme_override_constants/separation = 3
-
-[node name="SkillName" type="Label" parent="Activity/Details" unique_id=878369301]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 13
-
-[node name="RewardsPerAction" type="Label" parent="Activity/Details" unique_id=1450374828]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.87, 0.96, 1)
-theme_override_font_sizes/font_size = 10
-
-[node name="ActionProgress" type="ProgressBar" parent="Activity/Details" unique_id=1336797805]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 4)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_track")
-theme_override_styles/fill = SubResource("StyleBoxFlat_progress")
-step = 0.0
-show_percentage = false
-
-[node name="Experience" type="PanelContainer" parent="."]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -12.0
-offset_top = 36.0
-offset_right = -12.0
-grow_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="Totals" type="Label" parent="Experience" unique_id=909103573]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.53, 1)
-theme_override_font_sizes/font_size = 12

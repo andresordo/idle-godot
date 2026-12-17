@@ -7,6 +7,8 @@ namespace Idle.Simulation.Content;
 public static class Skills
 {
     public static readonly SkillDefinition Woodcutting;
+    public static readonly SkillDefinition Fishing;
+    public static readonly SkillDefinition Melee;
 
     internal static readonly FrozenDictionary<SkillId, SkillDefinition> ById;
 
@@ -15,6 +17,8 @@ public static class Skills
         var skills = new Dictionary<SkillId, SkillDefinition>();
 
         Woodcutting = Define(new SkillId(1), "Woodcutting");
+        Fishing = Define(new SkillId(2), "Fishing");
+        Melee = Define(new SkillId(3), "Melee");
 
         ById = skills.ToFrozenDictionary();
 

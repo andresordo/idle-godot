@@ -1,0 +1,52 @@
+[gd_resource type="Resource" format=3]
+
+[ext_resource type="Script" path="res://World/HumanoidAppearance.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Characters/Fisherman.png" id="2_atlas"]
+
+[sub_resource type="AtlasTexture" id="Beard"]
+atlas = ExtResource("2_atlas")
+region = Rect2(42, 26, 34, 16)
+
+[sub_resource type="AtlasTexture" id="Helmet"]
+atlas = ExtResource("2_atlas")
+region = Rect2(0, 26, 42, 18)
+
+[resource]
+script = ExtResource("1_script")
+Atlas = ExtResource("2_atlas")
+Regions = Dictionary[String, Rect2]({
+"LeftHand.Rest": Rect2(55, 53, 9, 9),
+"LeftLeg.Rest": Rect2(77, 50, 11, 10),
+"LeftLeg.Walk": Rect2(88, 57, 11, 8),
+"LeftLeg.Tuck": Rect2(0, 62, 11, 5),
+"LeftLeg.Reach": Rect2(110, 57, 11, 7),
+"LeftLeg.Land": Rect2(108, 0, 13, 10),
+"LeftLeg.Plant": Rect2(33, 53, 11, 9),
+"LeftLeg.Push": Rect2(22, 44, 13, 9),
+"LeftLeg.Lift": Rect2(64, 42, 12, 8),
+"LeftLeg.Bend": Rect2(108, 20, 11, 6),
+"RightLeg.Rest": Rect2(22, 53, 11, 10),
+"RightLeg.Walk": Rect2(99, 57, 11, 8),
+"RightLeg.Plant": Rect2(44, 53, 11, 9),
+"RightLeg.Push": Rect2(64, 50, 13, 9),
+"RightLeg.Lift": Rect2(0, 54, 12, 8),
+"RightLeg.Bend": Rect2(75, 60, 11, 6),
+"RightLeg.Tuck": Rect2(11, 62, 11, 5),
+"RightLeg.Reach": Rect2(64, 59, 11, 7),
+"RightLeg.Land": Rect2(108, 10, 13, 10),
+"Body.Rest": Rect2(98, 38, 22, 11),
+"Body.Inhale": Rect2(98, 26, 22, 12),
+"Body.Raised": Rect2(76, 26, 22, 13),
+"Body.LeanBack": Rect2(76, 39, 22, 11),
+"Body.LeanForward": Rect2(42, 42, 22, 11),
+"Body.Walk": Rect2(0, 44, 22, 10),
+"Body.Run": Rect2(98, 49, 22, 8),
+"RightHand.Rest": Rect2(55, 53, 9, 9),
+"Head.Rest": Rect2(0, 0, 36, 26),
+"Head.Blink": Rect2(36, 0, 36, 26),
+"Head.Closed": Rect2(72, 0, 36, 26)
+})
+Beard = SubResource("Beard")
+BeardOffset = Vector2i(1, 9)
+Helmet = SubResource("Helmet")
+HelmetOffset = Vector2i(-4, -5)
