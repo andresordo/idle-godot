@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dhr7yjgbw606a" path="res://Assets/Models/BlankCharacter.glb" id="1_model"]
+[ext_resource type="Script" path="res://Characters/CharacterAnimator.cs" id="2_animator"]
+[ext_resource type="Shader" uid="uid://khtm8hhet7ip" path="res://Characters/Character.gdshader" id="3_body"]
+
+[sub_resource type="AnimationNodeAnimation" id="Idle"]
+animation = &"animation_Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="CombatStance"]
+animation = &"animation_CombatStance"
+
+[sub_resource type="AnimationNodeBlend2" id="Stance"]
+
+[sub_resource type="AnimationNodeAnimation" id="Walk"]
+animation = &"animation_Walk"
+
+[sub_resource type="AnimationNodeAnimation" id="Run"]
+animation = &"animation_Run"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="Gait"]
+blend_point_0/node = SubResource("Walk")
+blend_point_0/pos = 0.0
+blend_point_1/node = SubResource("Run")
+blend_point_1/pos = 1.0
+min_space = 0.0
+value_label = "Walk to run"
+sync_mode = 2
+
+[sub_resource type="AnimationNodeBlend2" id="Movement"]
+
+[sub_resource type="AnimationNodeAnimation" id="Swing"]
+animation = &"animation_Swing"
+advance_on_start = true
+
+[sub_resource type="AnimationNodeAnimation" id="Chop"]
+animation = &"animation_Chop"
+advance_on_start = true
+
+[sub_resource type="AnimationNodeAnimation" id="SwingCombo"]
+animation = &"animation_SwingCombo"
+advance_on_start = true
+
+[sub_resource type="AnimationNodeTransition" id="Action"]
+xfade_time = 0.1
+allow_transition_to_self = true
+input_count = 3
+input_0/name = "Swing"
+input_0/reset = true
+input_1/name = "Chop"
+input_1/reset = true
+input_2/name = "SwingCombo"
+input_2/reset = true
+
+[sub_resource type="AnimationNodeBlend2" id="UpperBody"]
+filter_enabled = true
+filters = ["Body/Chest", "Body/Chest/HeadControl", "Body/Chest/Arm_R", "Body/Chest/Arm_R/ToolGrip", "Body/Chest/Arm_L"]
+
+[sub_resource type="AnimationNodeBlendTree" id="Layers"]
+nodes/Idle/node = SubResource("Idle")
+nodes/Idle/position = Vector2(-760, -360)
+nodes/CombatStance/node = SubResource("CombatStance")
+nodes/CombatStance/position = Vector2(-760, -180)
+nodes/Stance/node = SubResource("Stance")
+nodes/Stance/position = Vector2(-460, -320)
+nodes/Gait/node = SubResource("Gait")
+nodes/Gait/position = Vector2(-460, -80)
+nodes/Movement/node = SubResource("Movement")
+nodes/Movement/position = Vector2(-160, -220)
+nodes/Swing/node = SubResource("Swing")
+nodes/Swing/position = Vector2(-460, 160)
+nodes/Chop/node = SubResource("Chop")
+nodes/Chop/position = Vector2(-460, 340)
+nodes/SwingCombo/node = SubResource("SwingCombo")
+nodes/SwingCombo/position = Vector2(-460, 520)
+nodes/Action/node = SubResource("Action")
+nodes/Action/position = Vector2(-160, 160)
+nodes/UpperBody/node = SubResource("UpperBody")
+nodes/UpperBody/position = Vector2(160, -40)
+nodes/output/position = Vector2(460, 0)
+node_connections = [&"Stance", 0, &"Idle", &"Stance", 1, &"CombatStance", &"Movement", 0, &"Stance", &"Movement", 1, &"Gait", &"Action", 0, &"Swing", &"Action", 1, &"Chop", &"Action", 2, &"SwingCombo", &"UpperBody", 0, &"Movement", &"UpperBody", 1, &"Action", &"output", 0, &"UpperBody"]
+
+[node name="Character" type="Node3D"]
+script = ExtResource("2_animator")
+BodyShader = ExtResource("3_body")
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Model")
+tree_root = SubResource("Layers")
+anim_player = NodePath("../Model/AnimationPlayer")
