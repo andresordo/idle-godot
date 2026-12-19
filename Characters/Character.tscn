@@ -24,7 +24,7 @@ sync_mode = 2
 
 [sub_resource type="AnimationNodeBlend2" id="UpperMovement"]
 filter_enabled = true
-filters = ["Humanoid/Skeleton3D:Chest", "Humanoid/Skeleton3D:HeadControl", "Humanoid/Skeleton3D:Arm_R", "Humanoid/Skeleton3D:Forearm_R", "Humanoid/Skeleton3D:ToolGrip", "Humanoid/Skeleton3D:Arm_L", "Humanoid/Skeleton3D:Forearm_L"]
+filters = ["Humanoid/Skeleton3D:HeadControl", "Humanoid/Skeleton3D:Arm_R", "Humanoid/Skeleton3D:Forearm_R", "Humanoid/Skeleton3D:ToolGrip", "Humanoid/Skeleton3D:Arm_L", "Humanoid/Skeleton3D:Forearm_L"]
 sync = true
 
 [sub_resource type="AnimationNodeAnimation" id="Swing"]
@@ -55,7 +55,7 @@ sync = true
 
 [sub_resource type="AnimationNodeBlend2" id="LowerMovement"]
 filter_enabled = true
-filters = ["Humanoid/Skeleton3D:Body", "Humanoid/Skeleton3D:Leg_R", "Humanoid/Skeleton3D:Shin_R", "Humanoid/Skeleton3D:Leg_L", "Humanoid/Skeleton3D:Shin_L"]
+filters = ["Humanoid/Skeleton3D:Body", "Humanoid/Skeleton3D:Chest", "Humanoid/Skeleton3D:Leg_R", "Humanoid/Skeleton3D:Shin_R", "Humanoid/Skeleton3D:Leg_L", "Humanoid/Skeleton3D:Shin_L"]
 sync = true
 
 [sub_resource type="AnimationNodeBlendTree" id="Layers"]

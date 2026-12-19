@@ -28,7 +28,7 @@ Keys 4–6 clear the current destination and action. Click a reachable tile to r
 ## Edit and play an existing Action
 
 1. Open the Blender file. Press Space in **Layout** to preview the walk. Switch to **Animation**, select `Humanoid`, enter **Pose Mode**, and choose the Action in the Action Editor. The larger viewport shows the bones. The other gives a clean preview.
-2. Set the playback range to the clip you are editing. Rotate the bones and insert keys on the edited channels. Keep the armature object at the origin. Translate `Body` for weight shifts. Leave movement across the island to the controller.
+2. Set the playback range to the clip you are editing. Use whole frames and linear keys. Keep the armature at the origin. Translate `Body` for weight shifts. Leave movement across the island to the controller.
 3. Save the Blender file. Run the following command from the repository root on macOS. It reads the saved file in a background Blender process, exports all Actions together and checks for the required clips, bones and atlas before replacing the GLB.
 
 ```sh
@@ -37,31 +37,40 @@ Keys 4–6 clear the current destination and action. Click a reachable tile to r
   --python Dev/Models3D/export_humanoid.py
 ```
 
-4. Return to Godot and let it reimport. If needed, select `Assets/Models/BlankCharacter.glb` and click **Reimport**. Try the preview keys in the main scene. To review individual frames, open the imported model and scrub its AnimationPlayer.
+4. Blender bakes the rotation constraints into sampled poses. Its glTF exporter may report warnings about unsupported constraints during this step. Return to Godot and let it reimport. If needed, select `Assets/Models/BlankCharacter.glb` and click **Reimport**. Try the preview keys in the main scene.
 5. Keep the edited `.blend` and exported `.glb` together in version control. Preserve the GLB's `.import` file. An existing clip can be edited without changing C#.
 
 ## Match the game’s movement
 
-Author at **30 FPS**. Each limb is one continuous block. Rotate `Arm_R` and `Arm_L` for shoulder motion, `Forearm_R` and `Forearm_L` for the bend, `Leg_R` and `Leg_L` for the hip swing, and `Shin_R` and `Shin_L` for the knee. The weight gradient around the middle gives the curve. Keep the square ends, UVs, scale and rest pose intact.
+Author and import at **24 FPS**. [CharacterAnimator](../../Characters/CharacterAnimator.cs) advances the entire animation tree, including blends, once per pose. The GLB stores linear samples so the gait layers can stay in phase. Scrubbing between keys in the imported AnimationPlayer can show intermediate poses. In game each pose holds for 1/24 second while travel and the camera update every render frame.
+
+Keep the model dimensions, mesh, weights and rest pose intact. Each limb remains a continuous block. Blender's **Pose limits** constraints guide edits in local bone space. The exporter checks every sampled frame of every Action, including combined rotation across axes for knees and head. It stops before replacing the game GLB if a pose exceeds a limit.
+
+| Joint | Limit | How to pose it |
+| --- | --- | --- |
+| Elbow | 20° | Bend `Forearm_R` and `Forearm_L` on negative local X. Lead the swing with the shoulders. |
+| Knee | 25° | Bend `Shin_R` and `Shin_L` forward. Include any sideways correction for foot contact in the total. |
+| Chest | 3° relative yaw | Rotate `Body` to turn the hips and chest together. Keep the waist square. |
+| Head | 16° | Counter the body turn with `HeadControl`. |
+
+The exporter checks that all four top corners of each 4×4 leg fit within the 8×4 torso at the waist, in model pixels. In a straight stride, center the upper legs at ±2 pixels from the body center. Adjust the hip positions and chest height as the legs swing. Check the back and sides during transitions in Godot, where blending can introduce a small overhang between valid poses.
 
 | Action | Key range | Playback | Reference |
 | --- | --- | --- | --- |
-| `animation_Idle` | 0–156 | Loop | Breathing, weight shift and a glance |
-| `animation_Walk` | 0–24 | Loop | Twelve frames between footfalls |
-| `animation_Run` | 0–16 | Loop | Moderate bend, eight frames between opposite footfalls |
+| `animation_Idle` | 0–124 | Loop | Breathing, weight shift and a glance |
+| `animation_Walk` | 0–20 | Loop | Ten frames between footfalls |
+| `animation_Run` | 0–14 | Loop | Seven frames between footfalls |
 | `animation_CombatStance` | 0–1 | Pose | Reference pose for authoring attacks |
-| `animation_Swing` | 0–22 | One shot | Step, sweep through frames 8–11, recover |
-| `animation_SwingCombo` | 0–32 | One shot | Same opening, backhand through frames 19–21 |
-| `animation_Chop` | 0–28 | Loop | Tool contact on frames 17–20 |
+| `animation_Swing` | 0–18 | One shot | Step, sweep through frame 8, recover |
+| `animation_SwingCombo` | 0–26 | One shot | Same opening, backhand through frames 14–16 |
+| `animation_Chop` | 0–22 | Loop | Tool contact on frames 14–16 |
 
-For a loop, match the final key to the first and stop the viewport preview one frame before the duplicate. Run previews on frames 0–15 and exports through frame 16. The export uses each Action’s range independently of the scene preview.
-
-Use Run as the style reference. It has about 9° of chest lean, up to 42° of arm bend and 48° of leg bend. The head counters the chest rotation. Keep the silhouette readable at gameplay distance. Check both sides and the back, then check the foot contact and the grip at full speed. You can exceed these angles when a pose calls for it.
+For a loop, match the final key to the first and stop the viewport preview one frame before the duplicate. Run previews on frames 0–13 and exports through frame 14. The export uses each Action’s range independently of the scene preview.
 
 ## Add a new clip
 
 1. Duplicate the nearest Action, rename the copy `animation_Name`, and enable **Fake User** (shield) to keep it when unused. Set its manual frame range and key the start and end. Keep one Action per motion and one armature for all players. Keep scratch Actions outside the publishing file.
-2. Author the whole action, including the feet. While standing, Godot plays the full pose. During movement, the synchronized gait layers keep `Body`, both legs and both shins on the walk or run cycle. The chest, head, arms and grip follow the action. Keep the swing readable without the hip turn. Check the waist from behind and review hand positions while idle, walking and running.
+2. Author the whole action, including the feet. While standing, Godot plays the full pose. During movement, `Body`, `Chest`, legs and shins follow the walk or run cycle together. The head, arms and grip follow the action. Keep the swing readable without the hip turn. Check hand positions while idle, walking and running.
 3. Export, then check the clip in Godot's advanced import settings. Enable looping there for repeated actions. Preserve the existing loops for Idle, Walk, Run and Chop.
 4. To trigger a new action in game, add an animation node in [Character.tscn](../../Characters/Character.tscn) for `animation_Name`. Connect it to a new `Action` transition input called `Name`. Enable reset and advance on start. Add the matching member to [UpperBodyAction](../../Characters/CharacterAnimator.cs). Gameplay chooses when to play it.
 
