@@ -96,8 +96,7 @@ def export_humanoid():
                 raise ValueError("Expected a glTF JSON chunk")
             data = json.loads(file.read(length))
         clips = {clip["name"] for clip in data["animations"]}
-        required = {"animation_Idle", "animation_Walk", "animation_Run", "animation_Chop",
-                    "animation_Swing", "animation_SwingCombo", "animation_CombatStance"}
+        required = {"animation_Idle", "animation_Walk", "animation_Run"}
         authored = {action.name for action in actions}
         if missing := (required | authored) - clips:
             raise ValueError(f"Missing animations: {sorted(missing)}")
