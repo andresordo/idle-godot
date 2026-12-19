@@ -11,8 +11,8 @@ A Idle RPG game. Multiple skills, thousands of items, many quest and bosses. The
 ## Technology
 - Engine: Godot 4.8 .NET
 - Programming language: C#
-- Renderer: Mobile
-- Target platforms: Desktop and mobile
+- Renderer: Forward+
+- Target platform: Desktop only
 
 ## Guidelines
 
@@ -23,9 +23,6 @@ A Idle RPG game. Multiple skills, thousands of items, many quest and bosses. The
 - Implement only what was asked. Don't add features or modules for anticipated future needs—propose them instead and wait for approval. If a request is ambiguous in scope, ask before expanding it.
 - Don't add new UI pages, screens, modals, or error views without explicit approval. If a task seems to call for one, propose it and wait for confirmation.
 - Treat lint warnings as defects to fix properly, not to suppress or work around.
-
-## Animation
-Read and follow [ANIMATIONS.md](ANIMATIONS.md) before editing sprites or animations.
 
 ## Collaboration
 - Explain significant architectural decisions and their tradeoffs. When multiple reasonable approaches exist, communicate meaningful

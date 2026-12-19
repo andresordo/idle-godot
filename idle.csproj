@@ -5,7 +5,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="Simulation/**/*.cs" />
-    <Compile Remove="Tools/**/*.cs" />
     <ProjectReference Include="Simulation/Idle.Simulation.csproj">
       <SetConfiguration Condition="'$(Configuration)' == 'ExportDebug'">Configuration=Debug</SetConfiguration>
       <SetConfiguration Condition="'$(Configuration)' == 'ExportRelease'">Configuration=Release</SetConfiguration>
