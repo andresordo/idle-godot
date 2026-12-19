@@ -42,6 +42,6 @@ The [preview](BlankCharacter-Layered.gif) uses transforms recorded from three Go
 ## Add an upper-body action
 
 1. Name the clip `animation.Name` and animate the Chest hierarchy. Keep Body and the legs available for locomotion. Save and export as above.
-2. Set the clip's loop mode in Godot's advanced import settings. Preserve the existing loops for Walk, Run, and Chop.
+2. Set the clip's loop mode in Godot's advanced import settings. Preserve the existing loops for Idle, Walk, Run, and Chop.
 3. In the character's AnimationTree, connect an animation node playing `animation_Name` to a new `Action` input called `Name`. Enable reset on that input and advance on start on the clip.
 4. Add `Name` to [CharacterAnimator.UpperBodyAction](../../Characters/CharacterAnimator.cs). If it needs a staggered standing stance, include it in the `combatStance` condition. The existing filter covers the current upper-body nodes. Include any new animated upper-body nodes in that filter.

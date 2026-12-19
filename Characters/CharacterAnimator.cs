@@ -92,19 +92,24 @@ public partial class CharacterAnimator : Node3D
 		var moving = Movement != Locomotion.Idle;
 		var run = Movement == Locomotion.Run ? 1f : 0f;
 		if (moving)
-			_gait = _movement == 0 ? run : Mathf.MoveToward(_gait, run, step / MovementBlendTime);
+			Blend(GaitPosition, ref _gait, run, _movement == 0 ? 1 : step / MovementBlendTime);
 
-		_movement = Mathf.MoveToward(_movement, moving ? 1 : 0, step / MovementBlendTime);
-		_tree.Set(GaitPosition, _gait);
-		_tree.Set(MovementAmount, _movement);
+		Blend(MovementAmount, ref _movement, moving ? 1 : 0, step / MovementBlendTime);
 	}
 
 	private void BlendAction(float step)
 	{
 		var combatStance = CurrentAction is UpperBodyAction.Swing or UpperBodyAction.SwingCombo;
-		_stance = Mathf.MoveToward(_stance, combatStance ? 1 : 0, step / MovementBlendTime);
-		_upperBody = Mathf.MoveToward(_upperBody, CurrentAction == UpperBodyAction.None ? 0 : 1, step / ActionBlendTime);
-		_tree.Set(StanceAmount, _stance);
-		_tree.Set(UpperBodyAmount, _upperBody);
+		Blend(StanceAmount, ref _stance, combatStance ? 1 : 0, step / MovementBlendTime);
+		Blend(UpperBodyAmount, ref _upperBody, CurrentAction == UpperBodyAction.None ? 0 : 1, step / ActionBlendTime);
+	}
+
+	private void Blend(StringName parameter, ref float value, float target, float step)
+	{
+		if (value == target)
+			return;
+
+		value = Mathf.MoveToward(value, target, step);
+		_tree.Set(parameter, value);
 	}
 }
