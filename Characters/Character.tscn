@@ -7,11 +7,6 @@
 [sub_resource type="AnimationNodeAnimation" id="Idle"]
 animation = &"animation_Idle"
 
-[sub_resource type="AnimationNodeAnimation" id="CombatStance"]
-animation = &"animation_CombatStance"
-
-[sub_resource type="AnimationNodeBlend2" id="Stance"]
-
 [sub_resource type="AnimationNodeAnimation" id="Walk"]
 animation = &"animation_Walk"
 
@@ -27,7 +22,10 @@ min_space = 0.0
 value_label = "Walk to run"
 sync_mode = 2
 
-[sub_resource type="AnimationNodeBlend2" id="Movement"]
+[sub_resource type="AnimationNodeBlend2" id="UpperMovement"]
+filter_enabled = true
+filters = ["Humanoid/Skeleton3D:Chest", "Humanoid/Skeleton3D:HeadControl", "Humanoid/Skeleton3D:Arm_R", "Humanoid/Skeleton3D:Forearm_R", "Humanoid/Skeleton3D:ToolGrip", "Humanoid/Skeleton3D:Arm_L", "Humanoid/Skeleton3D:Forearm_L"]
+sync = true
 
 [sub_resource type="AnimationNodeAnimation" id="Swing"]
 animation = &"animation_Swing"
@@ -52,21 +50,21 @@ input_1/reset = true
 input_2/name = "SwingCombo"
 input_2/reset = true
 
-[sub_resource type="AnimationNodeBlend2" id="UpperBody"]
+[sub_resource type="AnimationNodeBlend2" id="ActionBlend"]
+sync = true
+
+[sub_resource type="AnimationNodeBlend2" id="LowerMovement"]
 filter_enabled = true
-filters = ["Humanoid/Skeleton3D:Chest", "Humanoid/Skeleton3D:HeadControl", "Humanoid/Skeleton3D:Arm_R", "Humanoid/Skeleton3D:Forearm_R", "Humanoid/Skeleton3D:ToolGrip", "Humanoid/Skeleton3D:Arm_L", "Humanoid/Skeleton3D:Forearm_L"]
+filters = ["Humanoid/Skeleton3D:Body", "Humanoid/Skeleton3D:Leg_R", "Humanoid/Skeleton3D:Shin_R", "Humanoid/Skeleton3D:Leg_L", "Humanoid/Skeleton3D:Shin_L"]
+sync = true
 
 [sub_resource type="AnimationNodeBlendTree" id="Layers"]
 nodes/Idle/node = SubResource("Idle")
-nodes/Idle/position = Vector2(-760, -360)
-nodes/CombatStance/node = SubResource("CombatStance")
-nodes/CombatStance/position = Vector2(-760, -180)
-nodes/Stance/node = SubResource("Stance")
-nodes/Stance/position = Vector2(-460, -320)
+nodes/Idle/position = Vector2(-460, -320)
 nodes/Gait/node = SubResource("Gait")
 nodes/Gait/position = Vector2(-460, -80)
-nodes/Movement/node = SubResource("Movement")
-nodes/Movement/position = Vector2(-160, -220)
+nodes/UpperMovement/node = SubResource("UpperMovement")
+nodes/UpperMovement/position = Vector2(-160, -220)
 nodes/Swing/node = SubResource("Swing")
 nodes/Swing/position = Vector2(-460, 160)
 nodes/Chop/node = SubResource("Chop")
@@ -75,10 +73,14 @@ nodes/SwingCombo/node = SubResource("SwingCombo")
 nodes/SwingCombo/position = Vector2(-460, 520)
 nodes/Action/node = SubResource("Action")
 nodes/Action/position = Vector2(-160, 160)
-nodes/UpperBody/node = SubResource("UpperBody")
-nodes/UpperBody/position = Vector2(160, -40)
-nodes/output/position = Vector2(460, 0)
-node_connections = [&"Stance", 0, &"Idle", &"Stance", 1, &"CombatStance", &"Movement", 0, &"Stance", &"Movement", 1, &"Gait", &"Action", 0, &"Swing", &"Action", 1, &"Chop", &"Action", 2, &"SwingCombo", &"UpperBody", 0, &"Movement", &"UpperBody", 1, &"Action", &"output", 0, &"UpperBody"]
+nodes/ActionBlend/node = SubResource("ActionBlend")
+nodes/ActionBlend/position = Vector2(160, -40)
+nodes/LegsGait/node = SubResource("Gait")
+nodes/LegsGait/position = Vector2(160, 200)
+nodes/LowerMovement/node = SubResource("LowerMovement")
+nodes/LowerMovement/position = Vector2(460, 0)
+nodes/output/position = Vector2(760, 0)
+node_connections = [&"UpperMovement", 0, &"Idle", &"UpperMovement", 1, &"Gait", &"Action", 0, &"Swing", &"Action", 1, &"Chop", &"Action", 2, &"SwingCombo", &"ActionBlend", 0, &"UpperMovement", &"ActionBlend", 1, &"Action", &"LowerMovement", 0, &"ActionBlend", &"LowerMovement", 1, &"LegsGait", &"output", 0, &"LowerMovement"]
 
 [node name="Character" type="Node3D"]
 script = ExtResource("2_animator")

@@ -9,9 +9,10 @@ public partial class CharacterAnimator : Node3D
 	private const float ActionBlendTime = 0.1f;
 
 	private static readonly StringName GaitPosition = "parameters/Gait/blend_position";
-	private static readonly StringName MovementAmount = "parameters/Movement/blend_amount";
-	private static readonly StringName StanceAmount = "parameters/Stance/blend_amount";
-	private static readonly StringName UpperBodyAmount = "parameters/UpperBody/blend_amount";
+	private static readonly StringName LegsGaitPosition = "parameters/LegsGait/blend_position";
+	private static readonly StringName UpperMovementAmount = "parameters/UpperMovement/blend_amount";
+	private static readonly StringName LowerMovementAmount = "parameters/LowerMovement/blend_amount";
+	private static readonly StringName ActionAmount = "parameters/ActionBlend/blend_amount";
 	private static readonly StringName ActionPosition = "parameters/Action/current_position";
 	private static readonly StringName ActionRequest = "parameters/Action/transition_request";
 
@@ -19,8 +20,7 @@ public partial class CharacterAnimator : Node3D
 	private AnimationPlayer _player;
 	private float _movement;
 	private float _gait;
-	private float _stance;
-	private float _upperBody;
+	private float _action;
 	private Animation _clip;
 	private bool _startAction;
 
@@ -64,7 +64,7 @@ public partial class CharacterAnimator : Node3D
 	{
 		UpdateAction();
 		BlendMovement((float)delta);
-		BlendAction((float)delta);
+		Blend(ActionAmount, ref _action, CurrentAction == UpperBodyAction.None ? 0 : 1, (float)delta / ActionBlendTime);
 	}
 
 	private void UpdateAction()
@@ -90,24 +90,19 @@ public partial class CharacterAnimator : Node3D
 		var moving = Movement != Locomotion.Idle;
 		var run = Movement == Locomotion.Run ? 1f : 0f;
 		if (moving)
-			Blend(GaitPosition, ref _gait, run, _movement == 0 ? 1 : step / MovementBlendTime);
+			Blend(GaitPosition, ref _gait, run, _movement == 0 ? 1 : step / MovementBlendTime, LegsGaitPosition);
 
-		Blend(MovementAmount, ref _movement, moving ? 1 : 0, step / MovementBlendTime);
+		Blend(UpperMovementAmount, ref _movement, moving ? 1 : 0, step / MovementBlendTime, LowerMovementAmount);
 	}
 
-	private void BlendAction(float step)
-	{
-		var combatStance = CurrentAction is UpperBodyAction.Swing or UpperBodyAction.SwingCombo;
-		Blend(StanceAmount, ref _stance, combatStance ? 1 : 0, step / MovementBlendTime);
-		Blend(UpperBodyAmount, ref _upperBody, CurrentAction == UpperBodyAction.None ? 0 : 1, step / ActionBlendTime);
-	}
-
-	private void Blend(StringName parameter, ref float value, float target, float step)
+	private void Blend(StringName parameter, ref float value, float target, float step, StringName pairedParameter = null)
 	{
 		if (value == target)
 			return;
 
 		value = Mathf.MoveToward(value, target, step);
 		_tree.Set(parameter, value);
+		if (pairedParameter is not null)
+			_tree.Set(pairedParameter, value);
 	}
 }

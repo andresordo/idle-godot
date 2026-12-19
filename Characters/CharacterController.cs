@@ -19,6 +19,12 @@ public partial class CharacterController : Node3D
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
+		if (@event is InputEventKey { Pressed: true, Echo: false } key)
+		{
+			PreviewAnimation(key.GetKeycodeWithModifiers());
+			return;
+		}
+
 		if (@event is not InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click)
 			return;
 
@@ -63,6 +69,45 @@ public partial class CharacterController : Node3D
 		Position = new Vector3(next.X, height, next.Y);
 		if (next == target)
 			StopMoving();
+	}
+
+	private void PreviewAnimation(Key key)
+	{
+		switch (key)
+		{
+			case Key.Key1 or Key.Kp1:
+				_character.PlayAction(CharacterAnimator.UpperBodyAction.Swing);
+				break;
+			case Key.Key2 or Key.Kp2:
+				_character.PlayAction(CharacterAnimator.UpperBodyAction.SwingCombo);
+				break;
+			case Key.Key3 or Key.Kp3:
+				if (_character.CurrentAction == CharacterAnimator.UpperBodyAction.Chop)
+					_character.StopAction();
+				else
+					_character.PlayAction(CharacterAnimator.UpperBodyAction.Chop);
+				break;
+			case Key.Key4 or Key.Kp4:
+				PreviewMovement(CharacterAnimator.Locomotion.Walk);
+				break;
+			case Key.Key5 or Key.Kp5:
+				PreviewMovement(CharacterAnimator.Locomotion.Idle);
+				break;
+			case Key.Key6 or Key.Kp6:
+				PreviewMovement(CharacterAnimator.Locomotion.Run);
+				break;
+			default:
+				return;
+		}
+
+		GetViewport().SetInputAsHandled();
+	}
+
+	private void PreviewMovement(CharacterAnimator.Locomotion movement)
+	{
+		_destination = null;
+		_character.StopAction();
+		_character.Movement = movement;
 	}
 
 	private void StopMoving()
