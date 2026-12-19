@@ -6,12 +6,10 @@ public partial class CharacterController : Node3D
 
 	private Island _island;
 	private CharacterAnimator _character;
-	private Vector2? _destination;
+	private Vector3? _destination;
 
 	public Vector3? GlobalDestination =>
-		_destination is { } target && _island.GetSurfaceHeight(target) is { } height
-			? _island.ToGlobal(new Vector3(target.X, height, target.Y))
-			: null;
+		_destination is { } target ? _island.ToGlobal(target) : null;
 
 	public override void _Ready()
 	{
@@ -31,11 +29,19 @@ public partial class CharacterController : Node3D
 			return;
 
 		GetViewport().SetInputAsHandled();
-		_destination = block;
-		var offset = block - new Vector2(Position.X, Position.Z);
-		if (offset == Vector2.Zero)
+		var current = new Vector2(Position.X, Position.Z);
+		var target = new Vector2(block.X, block.Z);
+		if (!_island.CanWalkTo(current, (Vector2I)target))
 			return;
 
+		var offset = target - current;
+		if (offset == Vector2.Zero)
+		{
+			StopMoving();
+			return;
+		}
+
+		_destination = block;
 		_character.Rotation = new Vector3(0, Mathf.Atan2(offset.X, offset.Y), 0);
 		_character.Movement = CharacterAnimator.Locomotion.Run;
 	}
@@ -46,12 +52,21 @@ public partial class CharacterController : Node3D
 			return;
 
 		var current = new Vector2(Position.X, Position.Z);
-		var next = current.MoveToward(destination, RunSpeed * (float)delta);
-		Position = new Vector3(next.X, _island.GetSurfaceHeight(next) ?? Position.Y, next.Y);
-
-		if (next != destination)
+		var target = new Vector2(destination.X, destination.Z);
+		var next = current.MoveToward(target, RunSpeed * (float)delta);
+		if (_island.GetWalkableHeight((Vector2I)next.Round()) is not { } height)
+		{
+			StopMoving();
 			return;
+		}
 
+		Position = new Vector3(next.X, height, next.Y);
+		if (next == target)
+			StopMoving();
+	}
+
+	private void StopMoving()
+	{
 		_destination = null;
 		_character.Movement = CharacterAnimator.Locomotion.Idle;
 	}

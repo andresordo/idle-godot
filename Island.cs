@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 [Tool]
@@ -55,10 +56,13 @@ public partial class Island : MeshInstance3D
 		"...............ssswwwsss................."
 	];
 
+	private readonly List<Vector3> _blockTopsByQuad = [];
+	private readonly HashSet<Vector2I> _treeCells = [];
 	private TriangleMesh _pickingMesh;
 
 	public override void _Ready()
 	{
+		_blockTopsByQuad.Clear();
 		var orientations = new Random(87);
 		using var surface = new SurfaceTool();
 		surface.Begin(Mesh.PrimitiveType.Triangles);
@@ -78,6 +82,7 @@ public partial class Island : MeshInstance3D
 				Tile.Water or Tile.OakLogTop => 0,
 				_ => orientations.Next(8)
 			};
+			_blockTopsByQuad.Add(top);
 			AddFace(surface, top, Vector3.Up, tile, orientation: orientation);
 
 			var sideTile = tile switch
@@ -94,17 +99,24 @@ public partial class Island : MeshInstance3D
 				for (var y = height; y > neighborHeight; y--)
 				{
 					var center = new Vector3(world.X, y - 0.5f, world.Y) + normal * 0.5f;
+					_blockTopsByQuad.Add(top);
 					AddFace(surface, center, normal, sideTile, tile == Tile.Grass && y == height);
 				}
 			}
 		}
 		surface.Index();
 		Mesh = surface.Commit();
-		_pickingMesh = Mesh.GenerateTriangleMesh();
+		if (!Engine.IsEditorHint())
+			_pickingMesh = Mesh.GenerateTriangleMesh();
 
 		var oak = CreateOakMesh();
-		GetNode<MeshInstance3D>("WestOak").Mesh = oak;
-		GetNode<MeshInstance3D>("EastOak").Mesh = oak;
+		_treeCells.Clear();
+		foreach (var name in new[] { "WestOak", "EastOak" })
+		{
+			var tree = GetNode<MeshInstance3D>(name);
+			tree.Mesh = oak;
+			_treeCells.Add(new Vector2I(Mathf.RoundToInt(tree.Position.X), Mathf.RoundToInt(tree.Position.Z)));
+		}
 	}
 
 	private static ArrayMesh CreateOakMesh()
@@ -151,21 +163,42 @@ public partial class Island : MeshInstance3D
 		return surface.Commit();
 	}
 
-	public Vector2I? PickBlock(Vector3 rayOrigin, Vector3 rayDirection)
+	public Vector3? PickBlock(Vector3 rayOrigin, Vector3 rayDirection)
 	{
 		using var hit = _pickingMesh.IntersectRay(ToLocal(rayOrigin), GlobalBasis.Inverse() * rayDirection);
 		if (hit.Count == 0)
 			return null;
 
-		var inside = hit["position"].AsVector3() - hit["normal"].AsVector3() * 0.5f;
-		return new Vector2I(Mathf.RoundToInt(inside.X), Mathf.RoundToInt(inside.Z));
+		return _blockTopsByQuad[hit["face_index"].AsInt32() / 2];
 	}
 
-	public int? GetSurfaceHeight(Vector2 position)
+	public bool CanWalkTo(Vector2 start, Vector2I target)
 	{
-		var cell = (Vector2I)position.Round() - Origin;
-		var height = Column(cell).Height;
-		return height == BaseHeight ? null : height;
+		var cell = (Vector2I)start.Round();
+		var step = (target - cell).Sign();
+		var distance = ((Vector2)target - start).Abs();
+		while (cell != target)
+		{
+			var nextX = cell.X == target.X ? float.PositiveInfinity
+				: Mathf.Abs(cell.X + step.X * 0.5f - start.X) / distance.X;
+			var nextZ = cell.Y == target.Y ? float.PositiveInfinity
+				: Mathf.Abs(cell.Y + step.Y * 0.5f - start.Y) / distance.Y;
+			if (nextX <= nextZ)
+				cell.X += step.X;
+			if (nextZ <= nextX)
+				cell.Y += step.Y;
+
+			if (GetWalkableHeight(cell) is null)
+				return false;
+		}
+
+		return true;
+	}
+
+	public int? GetWalkableHeight(Vector2I cell)
+	{
+		var height = Column(cell - Origin).Height;
+		return height == BaseHeight || _treeCells.Contains(cell) ? null : height;
 	}
 
 	private static (int Height, Tile Tile) Column(Vector2I cell)
