@@ -1,53 +1,78 @@
-# Layered character animation
+# Humanoid animation
 
-## Experimental run
+Open [Humanoid.blend](Humanoid.blend) to animate. The file contains the rig, a skinned mesh with the texture packed inside, and seven Blender Actions. Every player uses the same [Character.tscn](../../Characters/Character.tscn).
 
-Build the C# project before importing the model. [CharacterImport.cs](../../Characters/CharacterImport.cs) replaces the Run clip during Godot import. Each arm and leg stays a single mesh. The importer adds horizontal subdivisions and two curved shapes at 24° and 48°, then animates their weights with the shoulder and hip rotations. The original Blockbench file and GLB keep their straight limbs.
+| Change | Edit here | Handoff |
+| --- | --- | --- |
+| Poses, timing or hand alignment | Blender | Export the saved Actions to the game GLB. |
+| Cube geometry or texture | [BlankCharacter.bbmodel](BlankCharacter.bbmodel) in Blockbench | Refresh the mesh in a copy of the Blender file. |
+| Movement speed, layers, transitions and gameplay timing | Godot and C# | Update the controller or animation tree. |
 
-To tune the run, edit the poses in the importer, rebuild, then select `BlankCharacter.glb` and click **Reimport**. The 16 frames loop at 30 FPS. The left side follows the right by eight frames. Other clips still come from Blockbench.
+The animations in the Blockbench file are historical references. Exporting it directly over [the game GLB](../../Assets/Models/BlankCharacter.glb) would remove the skeleton. The two Python scripts run inside Blender only. Godot uses the checked-in GLB and its import settings.
 
-## Edit an existing clip
+## Edit and play an existing Action
 
-1. Open [BlankCharacter.bbmodel](BlankCharacter.bbmodel) in Blockbench. Edit the clip and save the project. Keep the clip and group names and the hierarchy intact. Use the six-cube character for export. Leave any temporary weapon in its preview project.
-2. Export glTF from Blockbench and overwrite [BlankCharacter.glb](../../Assets/Models/BlankCharacter.glb). Choose **Binary (glb)**, scale **16**, embedded textures and all animations. Leave **Export Groups as Armature** off. Saving the Blockbench project alone leaves the game asset unchanged.
-3. Switch back to Godot and let it reimport the GLB. If needed, select it in the FileSystem dock and click **Reimport** in the Import dock. Check the action in [Character.tscn](../../Characters/Character.tscn) while stationary, walking and running.
+1. Open the Blender file. Press Space in **Layout** to preview the run. Switch to **Animation**, select `Humanoid`, enter **Pose Mode**, and choose the Action in the Action Editor. The larger viewport shows the bones. The other gives a clean preview.
+2. Set the playback range to the clip you are editing. Rotate the bones and insert keys on the edited channels. Keep the armature object at the origin. Translate `Body` for weight shifts. Leave movement across the island to the controller.
+3. Save the Blender file. Run the following command from the repository root on macOS. It reads the saved file in a background Blender process, exports all Actions together and checks for the required clips, bones and atlas before replacing the GLB.
 
-Keyframe edits need no C# or AnimationTree changes. One-shots finish at the imported clip length. If you retime an attack, review any gameplay triggers tied to its contact frames separately. Keep the source and export together in version control and preserve the GLB import settings.
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup \
+  Dev/Models3D/Humanoid.blend --python-exit-code 1 \
+  --python Dev/Models3D/export_humanoid.py
+```
 
-## Play an action
+4. Return to Godot and let it reimport. If needed, select `Assets/Models/BlankCharacter.glb` and click **Reimport**. Play the main scene and click across the bridge to see Run. For other clips, open the imported model and scrub its AnimationPlayer. Review layered playback in the character scene.
+5. Keep the edited `.blend` and exported `.glb` together in version control. Preserve the GLB's `.import` file. An existing clip can be edited without changing C#.
 
-Instance [Character.tscn](../../Characters/Character.tscn) and use its root as a `CharacterAnimator`. Movement is in place. The caller owns world position, facing, and gameplay timing. Each instance has its own playback state.
+## Match the game’s movement
+
+Author at **30 FPS**. Each limb is one continuous block. Rotate `Arm_R` and `Arm_L` for shoulder motion, `Forearm_R` and `Forearm_L` for the bend, `Leg_R` and `Leg_L` for the hip swing, and `Shin_R` and `Shin_L` for the knee. The weight gradient around the middle gives the curve. Keep the square ends, UVs, scale and rest pose intact.
+
+| Action | Key range | Playback | Reference |
+| --- | --- | --- | --- |
+| `animation_Idle` | 0–216 | Loop | Breathing and subtle head movement |
+| `animation_Walk` | 0–30 | Loop | Relaxed stride |
+| `animation_Run` | 0–16 | Loop | Moderate bend, eight frames between opposite footfalls |
+| `animation_CombatStance` | 0–1 | Pose | Lower-body foundation for attacks |
+| `animation_Swing` | 0–28 | One shot | Single slash |
+| `animation_SwingCombo` | 0–42 | One shot | Slash and return |
+| `animation_Chop` | 0–36 | Loop | Repeated tool strike |
+
+For a loop, match the final key to the first and stop the viewport preview one frame before the duplicate. Run previews on frames 0–15 and exports through frame 16. The export uses each Action’s range independently of the scene preview.
+
+Use Run as the style reference. It has about 9° of chest lean, up to 42° of arm bend and 48° of leg bend. The head counters the chest rotation. Keep the silhouette readable at gameplay distance. Check both sides and the back, then check the foot contact and the grip at full speed. You can exceed these angles when a pose calls for it.
+
+## Add a new clip
+
+1. Duplicate the nearest Action, rename the copy `animation_Name`, and enable **Fake User** (shield) to keep it when unused. Set its manual frame range and key the start and end. Keep one Action per motion and one armature for all players. Keep scratch Actions outside the publishing file.
+2. For an upper-body action, key the chest, head, arms and grip. The Godot upper-body filter leaves `Body` and the legs available for locomotion. Review hand positions while idle, walking and running.
+3. Export, then check the clip in Godot's advanced import settings. Enable looping there for repeated actions. Preserve the existing loops for Idle, Walk, Run and Chop.
+4. To trigger a new upper-body action in game, add an animation node in [Character.tscn](../../Characters/Character.tscn) for `animation_Name`. Connect it to a new `Action` transition input called `Name`. Enable reset and advance on start. Add the matching member to [UpperBodyAction](../../Characters/CharacterAnimator.cs) and include it in the combat stance condition if needed. Exporting alone makes the clip available to the AnimationPlayer. Gameplay still chooses when to play it.
+
+Attach held equipment to `CharacterAnimator.ToolGrip`. Godot follows the `ToolGrip` bone under `Forearm_R`. Animate the arms for the swing and rotate the grip for tool-specific alignment. Review gameplay contact timing separately after retiming an attack.
 
 ```csharp
 character.Movement = CharacterAnimator.Locomotion.Run;
 character.PlayAction(CharacterAnimator.UpperBodyAction.SwingCombo);
 ```
 
-Set `Movement` to `Idle`, `Walk`, or `Run` whenever it changes. Trigger `PlayAction` once on action entry. Requesting the active action again leaves its playback intact. `CurrentAction` reports the requested action during a blend.
+Trigger an action once on entry. Repeating the active request keeps its playback position. A one-shot ends at the imported clip length. Use `StopAction()` to end Chop.
 
-| Action | Motion | Playback |
-| --- | --- | --- |
-| `Swing` | Single slash | Finishes automatically after 0.93 s |
-| `SwingCombo` | Forward slash and return slash in one clip | Finishes automatically after 1.40 s |
-| `Chop` | Tool strike | Loops until `StopAction()` or another action replaces it |
+## Refresh the Blockbench model
 
-Parent equipment to `ToolGrip` after the character is ready. Its rest rotation holds the sword aligned with the hand through movement and both slashes. Animate the arm for sword swings. Chop has its own tool rotation.
+Skip this section for animation edits. The refresh rebuilds the skinned mesh and weights, so manual mesh or weight edits in Blender would be replaced. It preserves the existing skeleton and Actions in a new file.
 
-## How the layers combine
+1. Edit the six cubes and their shared texture in Blockbench. Keep the original group names, pivots and upright rest pose. Each of `Chest`, `HeadControl`, `Arm_R`, `Arm_L`, `Leg_R` and `Leg_L` must own one cube. Keep props separate.
+2. Export the rest model to `/tmp/IdleRest.glb` as **Binary glTF** at scale **16**, with embedded textures, animations off and **Export Groups as Armature** off.
+3. Save any pending Blender edits. From the repository root, run the following command with an unused output path.
 
-| Layer | Role |
-| --- | --- |
-| Stance | Blends the neutral pose into a staggered stance for standing swings. |
-| Gait | Keeps Walk and Run in phase as speed changes. |
-| Movement | Blends between stance and gait over 0.16 seconds. |
-| Action | Crossfades between actions over 0.1 seconds. |
-| UpperBody | Applies the action to the chest, head, arms, and grip. The body and legs continue their current movement. |
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup \
+  Dev/Models3D/Humanoid.blend --python-exit-code 1 \
+  --python Dev/Models3D/refresh_mesh.py -- /tmp/IdleRest.glb /tmp/IdleRefreshed.blend
+```
 
-The [preview](BlankCharacter-Layered.gif) uses transforms recorded from three Godot scene instances. It shows Swing, Chop, and SwingCombo without equipment.
+4. Open the refreshed copy. Check the texture, limb bends and tool alignment against Run and Chop. If satisfied, save it as `Dev/Models3D/Humanoid.blend`, then use the normal export step. Commit the source model alongside the Blender and game files.
 
-## Add an upper-body action
-
-1. Name the clip `animation.Name` and animate the Chest hierarchy. Keep Body and the legs available for locomotion. Save and export as above.
-2. Set the clip's loop mode in Godot's advanced import settings. Preserve the existing loops for Idle, Walk, Run, and Chop.
-3. In the character's AnimationTree, connect an animation node playing `animation_Name` to a new `Action` input called `Name`. Enable reset on that input and advance on start on the clip.
-4. Add `Name` to [CharacterAnimator.UpperBodyAction](../../Characters/CharacterAnimator.cs). If it needs a staggered standing stance, include it in the `combatStance` condition. The existing filter covers the current upper-body nodes. Include any new animated upper-body nodes in that filter.
+The refresh assumes the shared humanoid proportions. A creature with different anatomy needs its own rigging pass.

@@ -35,20 +35,18 @@ public partial class CharacterAnimator : Node3D
 		ApplyBodyMaterial();
 		_tree = GetNode<AnimationTree>("AnimationTree");
 		_player = GetNode<AnimationPlayer>("Model/AnimationPlayer");
-		ToolGrip = GetNode<Node3D>("Model/Body/Chest/Arm_R/ToolGrip");
+		ToolGrip = GetNode<BoneAttachment3D>("ToolGrip");
 		_tree.Active = true;
 	}
 
 	private void ApplyBodyMaterial()
 	{
-		var meshes = GetNode("Model").FindChildren("*", "MeshInstance3D");
-		var firstMesh = (MeshInstance3D)meshes[0];
-		var imported = (BaseMaterial3D)firstMesh.GetActiveMaterial(0);
+		var body = GetNode<MeshInstance3D>("Model/Humanoid/Skeleton3D/HumanoidMesh");
+		var imported = (BaseMaterial3D)body.GetActiveMaterial(0);
 		var material = new ShaderMaterial { Shader = BodyShader };
 		material.SetShaderParameter("body_texture", imported.AlbedoTexture);
 
-		foreach (MeshInstance3D mesh in meshes)
-			mesh.MaterialOverride = material;
+		body.MaterialOverride = material;
 	}
 
 	public void PlayAction(UpperBodyAction action)

@@ -54,7 +54,7 @@ input_2/reset = true
 
 [sub_resource type="AnimationNodeBlend2" id="UpperBody"]
 filter_enabled = true
-filters = ["Body/Chest", "Body/Chest/HeadControl", "Body/Chest/Arm_R", "Body/Chest/Arm_R/ToolGrip", "Body/Chest/Arm_R/Right arm:Bend24", "Body/Chest/Arm_R/Right arm:Bend48", "Body/Chest/Arm_L", "Body/Chest/Arm_L/Left arm:Bend24", "Body/Chest/Arm_L/Left arm:Bend48"]
+filters = ["Humanoid/Skeleton3D:Chest", "Humanoid/Skeleton3D:HeadControl", "Humanoid/Skeleton3D:Arm_R", "Humanoid/Skeleton3D:Forearm_R", "Humanoid/Skeleton3D:ToolGrip", "Humanoid/Skeleton3D:Arm_L", "Humanoid/Skeleton3D:Forearm_L"]
 
 [sub_resource type="AnimationNodeBlendTree" id="Layers"]
 nodes/Idle/node = SubResource("Idle")
@@ -85,6 +85,11 @@ script = ExtResource("2_animator")
 BodyShader = ExtResource("3_body")
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="ToolGrip" type="BoneAttachment3D" parent="."]
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Humanoid/Skeleton3D")
+bone_name = "ToolGrip"
 
 [node name="AnimationTree" type="AnimationTree" parent="."]
 root_node = NodePath("../Model")
