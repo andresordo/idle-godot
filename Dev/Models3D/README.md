@@ -1,5 +1,11 @@
 # Layered character animation
 
+## Experimental run
+
+Build the C# project before importing the model. [CharacterImport.cs](../../Characters/CharacterImport.cs) replaces the Run clip during Godot import. Each arm and leg stays a single mesh. The importer adds horizontal subdivisions and two curved shapes at 24° and 48°, then animates their weights with the shoulder and hip rotations. The original Blockbench file and GLB keep their straight limbs.
+
+To tune the run, edit the poses in the importer, rebuild, then select `BlankCharacter.glb` and click **Reimport**. The 16 frames loop at 30 FPS. The left side follows the right by eight frames. Other clips still come from Blockbench.
+
 ## Edit an existing clip
 
 1. Open [BlankCharacter.bbmodel](BlankCharacter.bbmodel) in Blockbench. Edit the clip and save the project. Keep the clip and group names and the hierarchy intact. Use the six-cube character for export. Leave any temporary weapon in its preview project.

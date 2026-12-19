@@ -54,7 +54,7 @@ input_2/reset = true
 
 [sub_resource type="AnimationNodeBlend2" id="UpperBody"]
 filter_enabled = true
-filters = ["Body/Chest", "Body/Chest/HeadControl", "Body/Chest/Arm_R", "Body/Chest/Arm_R/ToolGrip", "Body/Chest/Arm_L"]
+filters = ["Body/Chest", "Body/Chest/HeadControl", "Body/Chest/Arm_R", "Body/Chest/Arm_R/ToolGrip", "Body/Chest/Arm_R/Right arm:Bend24", "Body/Chest/Arm_R/Right arm:Bend48", "Body/Chest/Arm_L", "Body/Chest/Arm_L/Left arm:Bend24", "Body/Chest/Arm_L/Left arm:Bend48"]
 
 [sub_resource type="AnimationNodeBlendTree" id="Layers"]
 nodes/Idle/node = SubResource("Idle")
