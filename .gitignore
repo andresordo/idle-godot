@@ -6,3 +6,4 @@
 *.csproj.old
 /Simulation/bin/
 /Simulation/obj/
+/Dev/Models3D/*.blend[0-9]*
