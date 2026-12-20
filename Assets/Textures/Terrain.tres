@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" uid="uid://dls6wvv0xx826" path="res://Assets/Textures/Terrain.gdshader" id="3_shader"]
+[ext_resource type="CompressedTexture2DArray" uid="uid://btu03gl3sfw2d" path="res://Assets/Textures/Terrain.png" id="4_tiles"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("3_shader")
+shader_parameter/tiles = ExtResource("4_tiles")

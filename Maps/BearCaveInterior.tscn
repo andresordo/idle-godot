@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Island.cs" id="1_terrain"]
+[ext_resource type="Material" path="res://Assets/Textures/Terrain.tres" id="2_stone"]
+[ext_resource type="Resource" path="res://Maps/BearCaveInterior.tres" id="3_map"]
+[ext_resource type="PackedScene" path="res://Maps/CaveDoorway.tscn" id="4_door"]
+[ext_resource type="Script" path="res://Characters/Bear.cs" id="5_bear"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Bear.glb" id="6_model"]
+
+[node name="BearCaveInterior" type="MeshInstance3D"]
+layers = 3
+script = ExtResource("1_terrain")
+LandMaterial = ExtResource("2_stone")
+MaxWalkableHeight = 1
+Map = ExtResource("3_map")
+
+[node name="Exit" parent="." instance=ExtResource("4_door")]
+position = Vector3(-21, 1, -21)
+material_override = ExtResource("2_stone")
+
+[node name="Bear" type="Node3D" parent="."]
+position = Vector3(-10, 1, -10)
+rotation_degrees = Vector3(0, -70, 0)
+script = ExtResource("5_bear")
+
+[node name="Model" parent="Bear" instance=ExtResource("6_model")]
+position = Vector3(-8, 0, 0)
+scale = Vector3(0.7, 0.7, 0.7)

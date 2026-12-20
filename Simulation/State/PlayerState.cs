@@ -85,14 +85,15 @@ public sealed class PlayerState
         CurrentHealth += Math.Min(amount, MaxHealth - CurrentHealth);
     }
 
-    internal void ApplySkillRewards(SkillId skillId, long experience, ItemId itemId, long quantity)
+    internal void ApplySkillRewards(SkillId skillId, long experience, ItemStack? reward = null)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(experience);
 
         var skillExperience = checked(GetSkillExperience(skillId) + experience);
         var totalExperience = checked(TotalExperience + experience);
 
-        Inventory.Add(itemId, quantity);
+        if (reward is { } stack)
+            Inventory.Add(stack.ItemId, stack.Quantity);
         _skillExperience[skillId] = skillExperience;
         TotalExperience = totalExperience;
     }
