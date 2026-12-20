@@ -2,81 +2,417 @@
 
 [ext_resource type="Script" uid="uid://g4folohffalj" path="res://Main.cs" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://wg0rnhwmn644" path="res://Island.cs" id="2_island"]
-[ext_resource type="Shader" uid="uid://dls6wvv0xx826" path="res://Assets/Textures/Terrain.gdshader" id="3_shader"]
-[ext_resource type="Texture2DArray" uid="uid://btu03gl3sfw2d" path="res://Assets/Textures/Terrain.png" id="4_tiles"]
+[ext_resource type="Material" path="res://Assets/Textures/Terrain.tres" id="3_terrain"]
+[ext_resource type="PackedScene" path="res://Maps/BearCaveInterior.tscn" id="4_interior"]
 [ext_resource type="Script" uid="uid://chjq1v7w2c2db" path="res://Characters/CharacterController.cs" id="5_controller"]
 [ext_resource type="PackedScene" path="res://Characters/Character.tscn" id="6_character"]
 [ext_resource type="Script" uid="uid://b71fowug3kylv" path="res://FixedHeightCamera.cs" id="7_camera"]
-[ext_resource type="Script" uid="uid://k6ylgvvgwupa" path="res://DestinationArrow.cs" id="8_arrow"]
+[ext_resource type="Script" uid="uid://k6ylgvvgwupa" path="res://DestinationMarker.cs" id="8_arrow"]
 [ext_resource type="ArrayMesh" uid="uid://cxb6vuedpb8ay" path="res://Assets/Models/DestinationArrow.glb" id="9_arrow"]
-
-[sub_resource type="ShaderMaterial" id="Material_terrain"]
-shader = ExtResource("3_shader")
-shader_parameter/tiles = ExtResource("4_tiles")
+[ext_resource type="FontFile" uid="uid://du0js266tbayk" path="res://Assets/Fonts/Monogram/monogram-extended.ttf" id="10_monogram"]
+[ext_resource type="PackedScene" path="res://Characters/Bee.tscn" id="11_bee"]
+[ext_resource type="Resource" uid="uid://bgxtlluu68nsn" path="res://Maps/StartingIsland.tres" id="12_map"]
+[ext_resource type="Script" uid="uid://brnbi6iuuh0qk" path="res://Terrain/GeneratedMeshInstance3D.cs" id="13_generated"]
+[ext_resource type="Texture2D" uid="uid://c8ltlj04feaid" path="res://Assets/Textures/GrassTufts.png" id="14_grass"]
+[ext_resource type="Shader" uid="uid://d2uf7q7r0h1lx" path="res://Assets/Textures/GrassTufts.gdshader" id="15_tufts"]
+[ext_resource type="Shader" uid="uid://dkbkivwgmd3ba" path="res://Assets/Textures/Water.gdshader" id="16_water"]
+[ext_resource type="Shader" uid="uid://bwwib0ri37iqr" path="res://Assets/Textures/DestinationBorder.gdshader" id="17_border"]
+[ext_resource type="PackedScene" path="res://Characters/Lumberjack.tscn" id="18_lumberjack"]
+[ext_resource type="PackedScene" path="res://Maps/BearCave.tscn" id="19_bear_cave"]
+[ext_resource type="Shader" uid="uid://bk72c6do5b2go" path="res://Characters/Player.gdshader" id="20_player_shader"]
+[ext_resource type="Shader" uid="uid://bvhqyxpvaxov" path="res://Characters/PlayerOutline.gdshader" id="21_outline"]
+[ext_resource type="Script" uid="uid://8yfogrjoa5wn" path="res://UI/StatusView.cs" id="22_status"]
+[ext_resource type="Script" uid="uid://d4auvmivi5mng" path="res://UI/InventoryView.cs" id="23_inventory"]
 
 [sub_resource type="Environment" id="Environment_island"]
 background_mode = 1
-background_color = Color(0.16, 0.22, 0.26, 1)
+background_color = Color(0.12, 0.28, 0.35, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.75, 0.82, 0.98, 1)
-ambient_light_energy = 0.64
+ambient_light_color = Color(0.69, 0.83, 1, 1)
+ambient_light_energy = 0.74
 ssao_enabled = true
-ssao_radius = 0.88
-ssao_intensity = 2.15
-ssao_light_affect = 0.29
+ssao_radius = 1.45
+ssao_intensity = 4.0
+ssao_power = 2.35
+ssao_light_affect = 0.8
+glow_enabled = true
+glow_intensity = 0.58
+glow_bloom = 0.21
+glow_hdr_threshold = 0.58
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.93, 0.95, 0.78, 1)
+fog_density = 0.19
+fog_sky_affect = 0.0
+fog_depth_begin = 28.0
+fog_depth_end = 56.0
 adjustment_enabled = true
-adjustment_saturation = 0.91
+adjustment_saturation = 1.05
 
-[node name="Main" type="Node3D"]
+[sub_resource type="ShaderMaterial" id="Material_water"]
+shader = ExtResource("16_water")
+
+[sub_resource type="ShaderMaterial" id="Material_grass"]
+shader = ExtResource("15_tufts")
+shader_parameter/blades = ExtResource("14_grass")
+
+[sub_resource type="ShaderMaterial" id="Material_border"]
+render_priority = 1
+shader = ExtResource("17_border")
+
+[sub_resource type="Theme" id="Theme_status"]
+default_font = ExtResource("10_monogram")
+default_font_size = 32
+HBoxContainer/constants/separation = 10
+Label/colors/font_shadow_color = Color(0.06, 0.09, 0.11, 0.95)
+Label/constants/shadow_offset_x = 2
+Label/constants/shadow_offset_y = 2
+VBoxContainer/constants/separation = -4
+
+[sub_resource type="StyleBoxFlat" id="Style_inventory"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.06, 0.09, 0.11, 0.94)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Main" type="Node3D" unique_id=760647110]
 script = ExtResource("1_ig7tw")
+BeeScene = ExtResource("11_bee")
 
-[node name="Environment" type="WorldEnvironment" parent="."]
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1183903167]
 environment = SubResource("Environment_island")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation = Vector3(-1.08, 1.68, 0)
-light_color = Color(1, 0.95, 0.82, 1)
-light_energy = 0.93
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=453215315]
+rotation_degrees = Vector3(-59, 112, 0)
+light_color = Color(1, 0.91, 0.72, 1)
+light_energy = 1.34
 shadow_enabled = true
-shadow_opacity = 0.63
 shadow_normal_bias = 0.35
+shadow_opacity = 0.68
+shadow_blur = 2.4
 directional_shadow_mode = 0
 directional_shadow_max_distance = 55.0
 
-[node name="Island" type="MeshInstance3D" parent="."]
-material_override = SubResource("Material_terrain")
+[node name="Island" type="MeshInstance3D" parent="." unique_id=1019052734]
+layers = 3
 script = ExtResource("2_island")
+LandMaterial = ExtResource("3_terrain")
+WaterMaterial = SubResource("Material_water")
+Map = ExtResource("12_map")
 
-[node name="WestOak" type="MeshInstance3D" parent="Island"]
-position = Vector3(-6, 1, 6)
-material_override = SubResource("Material_terrain")
+[node name="GrassTufts" type="MeshInstance3D" parent="Island"]
+cast_shadow = 0
+material_override = SubResource("Material_grass")
+script = ExtResource("13_generated")
 
-[node name="EastOak" type="MeshInstance3D" parent="Island"]
-position = Vector3(7, 1, -4)
-rotation = Vector3(0, 1.5707964, 0)
-material_override = SubResource("Material_terrain")
+[node name="BearCave" parent="Island" instance=ExtResource("19_bear_cave")]
+position = Vector3(-24, 2, -28)
+material_override = ExtResource("3_terrain")
 
-[node name="Player" type="Node3D" parent="Island"]
-position = Vector3(-2, 1, -1)
+[node name="WestOak" type="MeshInstance3D" parent="Island" unique_id=433905517 groups=["oaks"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1, 6)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="EastOak" type="MeshInstance3D" parent="Island" unique_id=2078542865 groups=["oaks"]]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7, 1, -4)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak1" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1, 3)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak2" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -17, 1, -2)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak3" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -19, 2, 7)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak4" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -24, 2, 8)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak7" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -24, 3, 14)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak8" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -30, 1, 9)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak9" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 1, 4)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak10" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -34, 2, -1)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak11" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -35, 1, -6)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak12" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -28, 1, -7)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak13" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 1, -7)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak15" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 1, -9)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak16" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -25, 2, -12)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak19" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -35, 2, -19)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="WestWoodOak22" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -12, 2, -23)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="NorthLakeOak2" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4, 1, -34)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="NorthLakeOak3" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 1, -24)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="NorthLakeOak4" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 11, 2, -20)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="NorthLakeOak5" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2, -17)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="NorthLakeOak7" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 23, 2, -15)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="NorthLakeOak8" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 27, 1, -10)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="NorthLakeOak9" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 3, -25)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="NorthLakeOak10" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 26, 2, -25)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="NorthLakeOak11" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 31, 3, -24)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="NorthLakeOak12" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 36, 1, -27)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="SouthRidgeOak4" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -23, 2, 24)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="SouthRidgeOak7" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -36, 1, 15)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="SouthRidgeOak8" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -7, 1, 26)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="SouthRidgeOak10" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -20, 1, 37)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="SouthRidgeOak11" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -15, 1, 38)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="LumberjackOak" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 1, 11)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="EastBayOak16" type="MeshInstance3D" parent="Island" groups=["oaks"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 9, 1, 23)
+material_override = ExtResource("3_terrain")
+script = ExtResource("13_generated")
+
+[node name="Lumberjack" parent="Island" instance=ExtResource("18_lumberjack")]
+position = Vector3(20, 1, 15)
+rotation_degrees = Vector3(0, 22.5, 0)
+
+[node name="BearCaveInterior" parent="." instance=ExtResource("4_interior")]
+visible = false
+process_mode = 4
+
+[node name="Player" type="Node3D" parent="." unique_id=1074349752 node_paths=PackedStringArray("Terrain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1, -1)
 script = ExtResource("5_controller")
+Terrain = NodePath("../Island")
 
-[node name="Character" parent="Island/Player" instance=ExtResource("6_character")]
-rotation = Vector3(0, 0.7853982, 0)
+[node name="Character" parent="Player" unique_id=1468835232 instance=ExtResource("6_character")]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0, 0, 0)
+BodyShader = ExtResource("20_player_shader")
+OutlineShader = ExtResource("21_outline")
 
-[node name="Camera3D" type="Camera3D" parent="Island/Player"]
-position = Vector3(16.5, 20.806097, 15.5)
-rotation = Vector3(-0.7853982, 0.7853982, 0)
-projection = 0
+[node name="Camera3D" type="Camera3D" parent="Player" unique_id=17369256]
+transform = Transform3D(0.70710677, -0.49999997, 0.49999997, 0, 0.70710677, 0.70710677, -0.70710677, -0.49999997, 0.49999997, 16.5, 20.806097, 15.5)
 current = true
 fov = 32.5
 far = 58.0
 script = ExtResource("7_camera")
 
-[node name="DestinationArrow" type="MeshInstance3D" parent="." node_paths=PackedStringArray("Player")]
-rotation = Vector3(0, 0.7853982, 0)
-scale = Vector3(0.62, 0.62, 0.62)
+[node name="DestinationMarker" type="Node3D" parent="." unique_id=1352554202 node_paths=PackedStringArray("Player")]
 visible = false
+script = ExtResource("8_arrow")
+Player = NodePath("../Player")
+
+[node name="Arrow" type="MeshInstance3D" parent="DestinationMarker"]
+transform = Transform3D(0.4384062, 0, 0.4384062, 0, 0.62, 0, -0.4384062, 0, 0.4384062, 0, 0, 0)
 cast_shadow = 0
 mesh = ExtResource("9_arrow")
-script = ExtResource("8_arrow")
-Player = NodePath("../Island/Player")
+
+[node name="Border" type="MeshInstance3D" parent="DestinationMarker"]
+cast_shadow = 0
+material_override = SubResource("Material_border")
+
+[node name="Status" type="VBoxContainer" parent="." unique_id=2063892412]
+texture_filter = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -20.0
+offset_top = 12.0
+offset_right = -20.0
+offset_bottom = 12.0
+grow_horizontal = 0
+mouse_filter = 2
+theme = SubResource("Theme_status")
+script = ExtResource("22_status")
+
+[node name="Activity" type="HBoxContainer" parent="Status" unique_id=1118008872]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Caption" type="Label" parent="Status/Activity" unique_id=1555782314]
+layout_mode = 2
+text = "Activity:"
+
+[node name="Value" type="Label" parent="Status/Activity" unique_id=1595784355]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.81, 0.32, 1)
+
+[node name="Experience" type="HBoxContainer" parent="Status" unique_id=385775493]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="Caption" type="Label" parent="Status/Experience" unique_id=1764473053]
+layout_mode = 2
+text = "XP:"
+
+[node name="Value" type="Label" parent="Status/Experience" unique_id=746662469]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.64, 0.25, 1)
+
+[node name="Inventory" type="VBoxContainer" parent="."]
+texture_filter = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -16.0
+offset_right = -20.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme = SubResource("Theme_status")
+theme_override_constants/separation = 8
+alignment = 2
+script = ExtResource("23_inventory")
+
+[node name="Panel" type="PanelContainer" parent="Inventory"]
+visible = false
+custom_minimum_size = Vector2(296, 0)
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("Style_inventory")
+
+[node name="Scroll" type="ScrollContainer" parent="Inventory/Panel"]
+custom_maximum_size = Vector2(-1, 240)
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 5
+
+[node name="Items" type="GridContainer" parent="Inventory/Panel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="Empty" type="Label" parent="Inventory/Panel/Scroll/Items"]
+layout_mode = 2
+text = "Inventory is empty"
+
+[node name="Toggle" type="Button" parent="Inventory"]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_colors/font_hover_color = Color(1, 0.81, 0.32, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.81, 0.32, 1)
+theme_override_styles/normal = SubResource("Style_inventory")
+theme_override_styles/hover = SubResource("Style_inventory")
+theme_override_styles/pressed = SubResource("Style_inventory")
+toggle_mode = true
+text = "Inventory"

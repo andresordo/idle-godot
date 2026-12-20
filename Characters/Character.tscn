@@ -3,6 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://dhr7yjgbw606a" path="res://Assets/Models/BlankCharacter.glb" id="1_model"]
 [ext_resource type="Script" path="res://Characters/CharacterAnimator.cs" id="2_animator"]
 [ext_resource type="Shader" uid="uid://khtm8hhet7ip" path="res://Characters/Character.gdshader" id="3_body"]
+[ext_resource type="Texture2D" uid="uid://3geh0e10j570" path="res://Assets/Textures/RunWisp.png" id="4_wisp"]
+[ext_resource type="Texture2D" uid="uid://dyv48i5hdfv13" path="res://Assets/Textures/PunchWisp.png" id="5_punch"]
+[ext_resource type="PackedScene" uid="uid://c8lftxya2v10l" path="res://Assets/Models/StarterAxe.glb" id="6_axe"]
+[ext_resource type="PackedScene" uid="uid://b4kmy1r23i15v" path="res://Assets/Models/StarterFishingRod.glb" id="7_rod"]
 
 [sub_resource type="AnimationNodeAnimation" id="Idle"]
 animation = &"animation_Idle"
@@ -13,6 +17,18 @@ animation = &"animation_Walk"
 [sub_resource type="AnimationNodeAnimation" id="Run"]
 animation = &"animation_Run"
 
+[sub_resource type="AnimationNodeAnimation" id="Stop"]
+animation = &"animation_Stop"
+
+[sub_resource type="AnimationNodeAnimation" id="Chop"]
+animation = &"animation_Chop"
+
+[sub_resource type="AnimationNodeAnimation" id="Fish"]
+animation = &"animation_Fish"
+
+[sub_resource type="AnimationNodeAnimation" id="Punch"]
+animation = &"animation_Punch"
+
 [sub_resource type="AnimationNodeBlendSpace1D" id="Gait"]
 blend_point_0/node = SubResource("Walk")
 blend_point_0/pos = 0.0
@@ -22,18 +38,41 @@ min_space = 0.0
 value_label = "Walk to run"
 sync_mode = 2
 
-[sub_resource type="AnimationNodeBlend2" id="Movement"]
-sync = true
+[sub_resource type="AnimationNodeTransition" id="Activity"]
+xfade_time = 0.08333333
+allow_transition_to_self = true
+input_count = 6
+input_0/name = "Idle"
+input_0/reset = true
+input_1/name = "Gait"
+input_1/reset = true
+input_2/name = "Chop"
+input_2/reset = true
+input_3/name = "Fish"
+input_3/reset = true
+input_4/name = "Punch"
+input_4/reset = true
+input_5/name = "Stop"
+input_5/auto_advance = true
+input_5/reset = true
 
-[sub_resource type="AnimationNodeBlendTree" id="Locomotion"]
+[sub_resource type="AnimationNodeBlendTree" id="Character"]
 nodes/Idle/node = SubResource("Idle")
-nodes/Idle/position = Vector2(-460, -220)
+nodes/Idle/position = Vector2(-160, -300)
 nodes/Gait/node = SubResource("Gait")
-nodes/Gait/position = Vector2(-460, 20)
-nodes/Movement/node = SubResource("Movement")
-nodes/Movement/position = Vector2(-160, -100)
-nodes/output/position = Vector2(160, -100)
-node_connections = [&"Movement", 0, &"Idle", &"Movement", 1, &"Gait", &"output", 0, &"Movement"]
+nodes/Gait/position = Vector2(-160, -100)
+nodes/Chop/node = SubResource("Chop")
+nodes/Chop/position = Vector2(-160, 140)
+nodes/Fish/node = SubResource("Fish")
+nodes/Fish/position = Vector2(-160, 340)
+nodes/Punch/node = SubResource("Punch")
+nodes/Punch/position = Vector2(-160, 540)
+nodes/Stop/node = SubResource("Stop")
+nodes/Stop/position = Vector2(-160, 740)
+nodes/Activity/node = SubResource("Activity")
+nodes/Activity/position = Vector2(140, 0)
+nodes/output/position = Vector2(460, 0)
+node_connections = [&"Activity", 0, &"Idle", &"Activity", 1, &"Gait", &"Activity", 2, &"Chop", &"Activity", 3, &"Fish", &"Activity", 4, &"Punch", &"Activity", 5, &"Stop", &"output", 0, &"Activity"]
 
 [node name="Character" type="Node3D"]
 script = ExtResource("2_animator")
@@ -41,12 +80,44 @@ BodyShader = ExtResource("3_body")
 
 [node name="Model" parent="." instance=ExtResource("1_model")]
 
+[node name="RunWisp" type="Sprite3D" parent="."]
+top_level = true
+visible = false
+cast_shadow = 0
+modulate = Color(1, 1, 1, 0.52)
+pixel_size = 0.04
+axis = 1
+texture_filter = 0
+texture = ExtResource("4_wisp")
+hframes = 6
+
+[node name="PunchArm" type="BoneAttachment3D" parent="."]
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Humanoid/Skeleton3D")
+bone_name = "Forearm_L"
+
+[node name="PunchWisp" type="Sprite3D" parent="PunchArm"]
+visible = false
+cast_shadow = 0
+modulate = Color(1, 1, 1, 0.52)
+pixel_size = 0.045
+axis = 0
+texture_filter = 0
+texture = ExtResource("5_punch")
+hframes = 5
+
 [node name="ToolGrip" type="BoneAttachment3D" parent="."]
 use_external_skeleton = true
 external_skeleton = NodePath("../Model/Humanoid/Skeleton3D")
 bone_name = "ToolGrip"
 
+[node name="Axe" parent="ToolGrip" instance=ExtResource("6_axe")]
+visible = false
+
+[node name="FishingRod" parent="ToolGrip" instance=ExtResource("7_rod")]
+visible = false
+
 [node name="AnimationTree" type="AnimationTree" parent="."]
 root_node = NodePath("../Model")
-tree_root = SubResource("Locomotion")
+tree_root = SubResource("Character")
 anim_player = NodePath("../Model/AnimationPlayer")

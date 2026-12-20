@@ -19,4 +19,6 @@ public static class GameContent
     public static ItemDefinition GetItem(ItemId id) => Items.ById[id];
 
     public static SkillActionDefinition GetSkillAction(SkillActionId id) => SkillActions.ById[id];
+
+    public static CombatActionDefinition GetCombatAction(CombatActionId id) => CombatActions.ById[id];
 }

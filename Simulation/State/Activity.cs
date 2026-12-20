@@ -10,5 +10,5 @@ public abstract record Activity
 
     public sealed record Skilling(SkillActionId ActionId) : Activity;
 
-    public sealed record Combat(CombatActionId ActionId) : Activity;
+    public sealed record Combat(CombatActionId ActionId, CombatTargetState Target) : Activity;
 }

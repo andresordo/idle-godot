@@ -1,3 +1,11 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
 
 [application]
@@ -16,8 +24,16 @@ window/size/viewport_height=720
 
 project/assembly_name="idle"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/terrain_editor/plugin.cfg")
+
+[layer_names]
+
+3d_render/layer_2="Terrain"
+
 [rendering]
 
-renderer/rendering_method="forward_plus"
 rendering_device/driver.windows="d3d12"
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=4
 anti_aliasing/quality/msaa_3d=2

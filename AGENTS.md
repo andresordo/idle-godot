@@ -16,8 +16,9 @@ A Idle RPG game. Multiple skills, thousands of items, many quest and bosses. The
 
 ## Guidelines
 
+- When creating items, use Blockbench MCP and follow the [item icon workflow](Dev/Models3D/ItemIcons.md) to match the game's crisp 48×48 pixel art.
 - When making technical decisions, do not give much weight to development cost; prefer quality, simplicity, robustness, and long-term maintainability.
-- Start with the simplest solution that fully meets the requirement. Don't add complexity (new types, traits, generics, indirection, dependencies) unless a concrete current need demands it, and be able to name that need. Never trade correctness or robustness for less code.
+- Start with the simplest solution that fully meets the requirement. Don't add complexity (new types, interfaces, generics, indirection, dependencies) unless a concrete current need demands it, and be able to name that need. Never trade correctness or robustness for less code.
 - Don't write code comments, including doc comments, except `TODO` comments. Express intent through clear names and structure instead.
 - Don't write, modify, or delete tests unless explicitly asked. If you believe a test is warranted, propose it (what it verifies and why it matters) and wait for approval.
 - Implement only what was asked. Don't add features or modules for anticipated future needs—propose them instead and wait for approval. If a request is ambiguous in scope, ask before expanding it.
@@ -31,5 +32,5 @@ A Idle RPG game. Multiple skills, thousands of items, many quest and bosses. The
 
 ## Git
 - Never commit directly to `main`. If asked to commit while on `main`, propose a branch name and wait for confirmation. When asked to branch, create `<type>/<short-description>` (e.g. `docs/agents-md`) from an up-to-date `main`, and ask first if the working tree has unrelated changes.
-- Write commit messages and PR titles as Conventional Commits, scoped by package when the change is package-specific: `feat(sim): …`, `fix(ui): …`, `fix(desktop): …`, `docs: …`.
+- Write commit messages and PR titles as Conventional Commits, scoped by package when the change is package-specific: `feat(sim): …`, `fix(ui): …`, `docs: …`.
 - Commit as the repository's configured git user; never change git config or the commit author. Add no attribution to commits or PRs: no `Co-Authored-By` trailers, "Generated with" footers, or any other mention of the agent or tool.

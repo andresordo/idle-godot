@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Maps/CaveDoorway.tscn" id="1_doorway"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/BearTrack.svg" id="2_track"]
+[ext_resource type="Texture2D" path="res://Assets/Textures/BearClaws.svg" id="3_claws"]
+
+[sub_resource type="StandardMaterial3D" id="Material_track"]
+transparency = 1
+albedo_color = Color(1, 1, 1, 0.76)
+albedo_texture = ExtResource("2_track")
+texture_filter = 0
+
+[sub_resource type="PlaneMesh" id="Mesh_track"]
+material = SubResource("Material_track")
+size = Vector2(0.78, 0.78)
+
+[sub_resource type="StandardMaterial3D" id="Material_claws"]
+transparency = 1
+albedo_texture = ExtResource("3_claws")
+texture_filter = 0
+
+[sub_resource type="QuadMesh" id="Mesh_claws"]
+material = SubResource("Material_claws")
+size = Vector2(0.96, 1.44)
+
+[node name="BearCave" instance=ExtResource("1_doorway")]
+
+[node name="ClawMarks" type="MeshInstance3D" parent="."]
+position = Vector3(-0.495, 1.25, 3)
+rotation_degrees = Vector3(0, 90, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_claws")
+
+[node name="PawPrint1" type="MeshInstance3D" parent="."]
+position = Vector3(1.47, 0.01, 1.11)
+rotation_degrees = Vector3(0, 39, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_track")
+
+[node name="PawPrint2" type="MeshInstance3D" parent="."]
+position = Vector3(1.84, 0.01, 2.45)
+rotation_degrees = Vector3(0, 57, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_track")
+
+[node name="PawPrint3" type="MeshInstance3D" parent="."]
+position = Vector3(3.15, 0.01, 3.09)
+rotation_degrees = Vector3(0, 34, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_track")
+
+[node name="PawPrint4" type="MeshInstance3D" parent="."]
+position = Vector3(3.86, 0.01, 4.28)
+rotation_degrees = Vector3(0, 49, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_track")

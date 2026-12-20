@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Characters/Character.tscn" id="1_character"]
+[ext_resource type="Texture2D" uid="uid://db4ughv2l65ih" path="res://Assets/Textures/Lumberjack.png" id="2_skin"]
+[ext_resource type="Mesh" uid="uid://bbq24h43wjlqn" path="res://Assets/Models/LumberjackHead.obj" id="3_details"]
+
+[node name="Lumberjack" node_paths=PackedStringArray("HeadDetails") groups=["npcs"] instance=ExtResource("1_character")]
+BodyTexture = ExtResource("2_skin")
+HeadDetails = NodePath("Head/Details")
+
+[node name="Axe" parent="ToolGrip" index="0"]
+visible = true
+rotation_degrees = Vector3(-36.56, 85.93, 117.14)
+
+[node name="Head" type="BoneAttachment3D" parent="."]
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Humanoid/Skeleton3D")
+bone_name = "HeadControl"
+
+[node name="Details" type="MeshInstance3D" parent="Head"]
+mesh = ExtResource("3_details")

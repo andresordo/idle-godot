@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Immutable;
 using System.Linq;
+using System.Numerics;
 using Idle.Simulation.Content;
 using Idle.Simulation.State;
 
@@ -7,7 +9,11 @@ namespace Idle.Simulation;
 
 public sealed class GameSimulation
 {
+    public event Action<Activity>? ActivityChanged;
+
     public PlayerState Player { get; } = new();
+
+    public ImmutableArray<CombatTargetState> CombatTargets { get; } = StartingIsland.CreateCombatTargets();
 
     public void DamagePlayer(int amount) => Player.TakeDamage(amount);
 
@@ -41,9 +47,14 @@ public sealed class GameSimulation
         ChangeActivity(new Activity.Skilling(action.Id));
     }
 
-    public void StartCombat(CombatActionId actionId)
+    public void StartCombat(CombatActionId actionId, CombatTargetState target, Vector3 playerPosition)
     {
-        ChangeActivity(new Activity.Combat(actionId));
+        var action = GameContent.GetCombatAction(actionId);
+        if (!CombatTargets.Contains(target) || target.IsEngaged || !action.IsInRange(playerPosition, target.Position))
+            return;
+
+        target.Engage(playerPosition, action.Reach);
+        ChangeActivity(new Activity.Combat(action.Id, target));
     }
 
     public void StopActivity()
@@ -56,28 +67,60 @@ public sealed class GameSimulation
         if (elapsed < TimeSpan.Zero)
             throw new ArgumentOutOfRangeException(nameof(elapsed));
 
-        if (elapsed == TimeSpan.Zero || Player.Activity is not Activity.Skilling skilling)
+        if (elapsed == TimeSpan.Zero)
             return default;
 
-        var action = GameContent.GetSkillAction(skilling.ActionId);
-        var untilCompletion = action.Duration - Player.SkillActionProgress;
-        if (elapsed < untilCompletion)
+        foreach (var target in CombatTargets)
+            target.Advance(elapsed);
+
+        switch (Player.Activity)
         {
-            Player.SkillActionProgress += elapsed;
-            return default;
+            case Activity.Combat combat:
+                return AdvanceCombat(GameContent.GetCombatAction(combat.ActionId), elapsed);
+            case Activity.Skilling skilling:
+                return AdvanceSkilling(GameContent.GetSkillAction(skilling.ActionId), elapsed);
+            default:
+                return default;
         }
+    }
+
+    private AdvanceResult AdvanceCombat(CombatActionDefinition action, TimeSpan elapsed)
+    {
+        var count = AdvanceActionProgress(elapsed, action.Duration);
+        if (count == 0)
+            return default;
+
+        var previousLevel = Player.GetSkillLevel(action.SkillId);
+        Player.ApplySkillRewards(action.SkillId, checked(count * action.Experience));
+        return new AdvanceResult(count, null, Player.GetSkillLevel(action.SkillId) > previousLevel);
+    }
+
+    private AdvanceResult AdvanceSkilling(SkillActionDefinition action, TimeSpan elapsed)
+    {
+        var skillActionsCompleted = AdvanceActionProgress(elapsed, action.Duration);
+        if (skillActionsCompleted == 0)
+            return default;
 
         // TODO: Limit each batch to available consumables.
-        var remaining = elapsed - untilCompletion;
-        var (additionalActions, progressTicks) = Math.DivRem(remaining.Ticks, action.Duration.Ticks);
-        var skillActionsCompleted = 1 + additionalActions;
-
         var previousLevel = Player.GetSkillLevel(action.SkillId);
         var lastRewardItemId = AwardSkillActions(action, skillActionsCompleted);
         var leveledUp = Player.GetSkillLevel(action.SkillId) > previousLevel;
-        Player.SkillActionProgress = TimeSpan.FromTicks(progressTicks);
-
         return new AdvanceResult(skillActionsCompleted, lastRewardItemId, leveledUp);
+    }
+
+    private long AdvanceActionProgress(TimeSpan elapsed, TimeSpan duration)
+    {
+        var untilCompletion = duration - Player.SkillActionProgress;
+        if (elapsed < untilCompletion)
+        {
+            Player.SkillActionProgress += elapsed;
+            return 0;
+        }
+
+        var remaining = elapsed - untilCompletion;
+        var (additionalActions, progressTicks) = Math.DivRem(remaining.Ticks, duration.Ticks);
+        Player.SkillActionProgress = TimeSpan.FromTicks(progressTicks);
+        return 1 + additionalActions;
     }
 
     private ItemId? AwardSkillActions(SkillActionDefinition action, long count)
@@ -87,7 +130,7 @@ public sealed class GameSimulation
             var reward = action.Rewards[0];
             var experience = checked(count * action.Experience);
             var quantity = checked(count * reward.Quantity);
-            Player.ApplySkillRewards(action.SkillId, experience, reward.ItemId, quantity);
+            Player.ApplySkillRewards(action.SkillId, experience, new ItemStack(reward.ItemId, quantity));
             return reward.ItemId;
         }
 
@@ -101,7 +144,7 @@ public sealed class GameSimulation
                 roll -= reward.Weight;
                 if (roll < 0)
                 {
-                    Player.ApplySkillRewards(action.SkillId, action.Experience, reward.ItemId, reward.Quantity);
+                    Player.ApplySkillRewards(action.SkillId, action.Experience, new ItemStack(reward.ItemId, reward.Quantity));
                     lastRewardItemId = reward.ItemId;
                     break;
                 }
@@ -116,7 +159,11 @@ public sealed class GameSimulation
         if (Player.Activity == activity)
             return;
 
+        if (Player.Activity is Activity.Combat combat)
+            combat.Target.Disengage();
+
         Player.Activity = activity;
         Player.SkillActionProgress = TimeSpan.Zero;
+        ActivityChanged?.Invoke(activity);
     }
 }
